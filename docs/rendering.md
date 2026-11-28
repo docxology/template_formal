@@ -18,10 +18,11 @@ The committed title-page illustration can be regenerated separately with
 
 ## Run the pinned renderer
 
-Install Git, uv, Pandoc, XeLaTeX, BibTeX, and the TeX packages listed in
-the [template run guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md).
-Install [pandoc-crossref](https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.17.0c)
-for the matching version of Pandoc. The linked release matches Pandoc 3.1.11.1.
+Install Git, uv, [Pandoc 3.14](https://github.com/jgm/pandoc/releases/tag/3.14),
+XeLaTeX, BibTeX, and the TeX packages listed in the
+[template run guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md).
+Install [pandoc-crossref v0.3.26b](https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.26b)
+built with Pandoc 3.14.
 The manuscript bundles two architecture diagrams as PNGs alongside their
 [Mermaid sources](manuscript/figures/README.md). The analysis command
 copies these assets to `output/figures/` for the PDF and HTML renderers.
