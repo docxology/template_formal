@@ -35,5 +35,5 @@ Tests `src/template_formal/protocol/{session,errors}.py`. See
 ## Running just this directory
 
 ```bash
-uv run pytest tests/protocol/ -v
+uv run --locked --python 3.14 --extra dev python -m pytest tests/protocol/ -v
 ```
