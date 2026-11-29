@@ -67,9 +67,9 @@ skip both while iterating on the fast eight).
 
 ```bash
 # Everything (includes the two slow files)
-uv run pytest tests/colony/ -v
+uv run --locked --python 3.14 --extra dev python -m pytest tests/colony/ -v
 
 # Fast subset only, for a quick local iteration loop
-uv run pytest tests/colony/ -v \
+uv run --locked --python 3.14 --extra dev python -m pytest tests/colony/ -v \
   -k "not experiments_extended and not convergence_statistics"
 ```

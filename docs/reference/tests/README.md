@@ -44,7 +44,7 @@ in this project:
 measured by the project gate via:
 
 ```bash
-uv run pytest tests -q --cov=src/template_formal --cov-report=term-missing
+uv run --locked --python 3.14 --extra dev python -m pytest tests -q --cov=src/template_formal --cov-report=term-missing
 ```
 
 The test runner reports the current test total and coverage. See the
@@ -75,7 +75,7 @@ get it parametrized into the suite:
 ## Test parallelization (pytest-xdist)
 
 `pytest-xdist>=3.6.0` is a real `[project.optional-dependencies] dev` entry
-in `pyproject.toml`. `uv run pytest tests -n auto` and `-n 4` both run to
+in `pyproject.toml`. `uv run --locked --python 3.14 --extra dev python -m pytest tests -n auto` and `-n 4` both run to
 completion and pass the whole suite after the source-boundary correction. Be
 skeptical of any claim that `-n auto`/`-n 4` make the *full* suite faster
 here: they don't, and they introduce a real flakiness risk. Measured this
@@ -116,7 +116,7 @@ these two files.
   suite that already runs in a few seconds:
 
   ```bash
-  uv run pytest tests -k "not experiments_extended and not convergence_statistics" -n auto
+  uv run --locked --python 3.14 --extra dev python -m pytest tests -k "not experiments_extended and not convergence_statistics" -n auto
   ```
 
 - Running the **full** suite (including the two heavy sweep files): prefer

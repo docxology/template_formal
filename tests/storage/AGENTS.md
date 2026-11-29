@@ -40,5 +40,5 @@ Tests `src/template_formal/storage/{schema,db,transaction}.py`. See
 ## Running just this directory
 
 ```bash
-uv run pytest tests/storage/ -v
+uv run --locked --python 3.14 --extra dev python -m pytest tests/storage/ -v
 ```
