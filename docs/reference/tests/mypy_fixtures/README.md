@@ -70,7 +70,7 @@ and `bad_agent_id_construction.py`'s with
 ## Running it
 
 ```bash
-uv run pytest tests/test_mypy_oracle.py -v
+uv run --locked --python 3.14 --extra dev python -m pytest tests/test_mypy_oracle.py -v
 ```
 
 Each fixture spawns its own `mypy --strict` subprocess (one per

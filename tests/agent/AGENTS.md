@@ -36,5 +36,5 @@ for the full test breakdown.
 ## Running just this directory
 
 ```bash
-uv run pytest tests/agent/ -v
+uv run --locked --python 3.14 --extra dev python -m pytest tests/agent/ -v
 ```

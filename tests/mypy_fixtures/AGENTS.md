@@ -45,5 +45,5 @@ specifically isn't proving anything specifically).
 ## Running just this corpus
 
 ```bash
-uv run pytest tests/test_mypy_oracle.py -v
+uv run --locked --python 3.14 --extra dev python -m pytest tests/test_mypy_oracle.py -v
 ```
