@@ -6,13 +6,18 @@ a real in-process message bus with seeded fault injection, and real
 
 ## Running the suite
 
-From the standalone project root:
+From the standalone project root, set `python_minor` to 3.14 or 3.15:
 
 ```sh
-uv sync --locked --python 3.14 --extra dev
+python_minor=3.15
+uv sync --locked --python "$python_minor" --extra dev
 uv run --no-sync pytest tests --cov=src --cov-fail-under=90
 MYPYPATH=src uv run --no-sync mypy --strict --explicit-package-bases --namespace-packages src
 ```
+
+The package requires Python 3.11 or newer. Follow the
+[rendering guide](rendering.md) for publication builds, which select Python
+3.14 for the analysis and the separate Template renderer.
 
 Inside a full template checkout, the Stage 01 test runner uses the
 project environment when invoked with `--project-only`. From the template
