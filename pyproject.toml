@@ -66,3 +66,12 @@ explicit_package_bases = true
 namespace_packages = true
 
 [tool.uv]
+# Select published wheels for Python 3.15 and keep the earlier lock selections.
+constraint-dependencies = [
+    "contourpy>=1.4.0; python_version >= '3.15'",
+    "kiwisolver>=1.5.1; python_version >= '3.15'",
+    "librt>=0.17.0; python_version >= '3.15'",
+    "matplotlib>=3.11.2; python_version >= '3.15'",
+    "numpy>=2.5.5; python_version >= '3.15'",
+    "pyyaml>=6.0.4; python_version >= '3.15'",
+]

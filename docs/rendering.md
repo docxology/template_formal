@@ -2,7 +2,8 @@
 
 ## Generate the analysis artifacts
 
-From the standalone project root, run:
+From the standalone project root, use Python 3.14 to keep the locked plotting
+versions selected for publication:
 
 ```sh
 uv sync --locked --python 3.14 --extra dev
@@ -34,7 +35,7 @@ formal_checkout="$PWD"
 git clone https://github.com/docxology/template.git ../formal-renderer
 cd ../formal-renderer
 git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
-uv sync --locked --no-dev
+uv sync --locked --no-dev --python 3.14
 mkdir -p projects/working
 ln -s "$formal_checkout" "projects/working/$(basename "$formal_checkout")"
 formal_project="working/$(basename "$formal_checkout")"
