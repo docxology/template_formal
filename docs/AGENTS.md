@@ -16,6 +16,7 @@ scientific claim on top of the type architecture.
 | [`statistics_methodology_guide.md`](statistics_methodology_guide.md) | `colony/stats.py`; the pre-registered-hypothesis discipline; adding a fourth experiment |
 | [`security_guide.md`](security_guide.md) | Checksum-pinned jar fetch, SQL-identifier validation, numeric-boundary-consistency fixes; checklist for a new validated field |
 | [`testing_guide.md`](testing_guide.md) | Suite structure, no-mocks policy, 90% coverage gate, mypy-oracle harness, `pytest-xdist` notes |
+| [Reference contributor guide](reference/AGENTS.md) | Scope and evidence for source, fixtures, proof models, and publication references |
 
 ## Contracts agents must honor
 
