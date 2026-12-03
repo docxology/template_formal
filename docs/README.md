@@ -70,8 +70,7 @@ uv run --no-sync python scripts/02_run_analysis.py
 
 The [rendering guide](rendering.md) covers the generated data and figures,
 the shared renderer, and validation. The [fork guide](standalone.md)
-covers metadata and claim updates. For module and fixture inventories, see
-[the Python package](reference/src/template_formal/README.md),
-[tests](reference/tests/README.md), [proof assets](reference/formal/README.md),
-[the claim ledger](reference/data.md), and [scripts](reference/scripts.md).
+covers metadata and claim updates. The [reference index](reference/README.md)
+locates the Python package, verification fixtures, formal models, claim ledger,
+and scripts.
 The [backlog](backlog.md) records work that remains open.
