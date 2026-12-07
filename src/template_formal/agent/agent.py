@@ -101,7 +101,7 @@ class GaussianBelief(Protocol):
     ``tests/mypy_fixtures/good_agent_belief_instantiation.py``, which
     type-checks ``Agent[BeliefState]`` itself as a mypy-oracle positive
     control (a prior revision of this Protocol used plain attributes and
-    silently failed this exact instantiation; see docs/ISA.md Changelog).
+    silently failed this exact instantiation; see ISA.md Changelog).
     """
 
     @property
@@ -232,11 +232,12 @@ class Agent(Generic[StateT]):
         preference: StateT,
         *,
         isolation_level: IsolationLevel = "deferred",
+        write_ahead_logging: bool = False,
     ) -> None:
         if not isinstance(agent_id, UUID):
             raise TypeError(f"Agent requires an AgentId (a NewType-wrapped UUID), got {type(agent_id).__name__}")
         self._agent_id: AgentId = agent_id
-        database = open_database(db_path, isolation_level=isolation_level)
+        database = open_database(db_path, isolation_level=isolation_level, write_ahead_logging=write_ahead_logging)
         create_schema(database, OBSERVATIONS_TABLE)
         self._database: Database = database
         self._preference: StateT = preference

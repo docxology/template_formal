@@ -48,7 +48,9 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping, Self, Sequence
+from typing import Mapping, Sequence
+
+from typing_extensions import Self
 
 from template_formal.agent.agent import Agent, BeliefState, CandidateAction
 from template_formal.colony.pheromone import InMemoryPheromoneField, PheromoneField
@@ -96,7 +98,7 @@ class ColonyTrialConfig:
             floor regardless of location, destroying the sensor's ability
             to discriminate at all -- a degenerate configuration, not a
             legitimate "very tight cap"). See ``run_colony_trial`` for where
-            the clip is applied, and ``docs/manuscript/05_results_discussion.md``
+            the clip is applied, and ``manuscript/05_results_discussion.md``
             (Experiment A's ablation) for the falsifiable hypothesis this
             field exists to test.
     """
@@ -320,6 +322,7 @@ def run_colony_trial(config: ColonyTrialConfig, db_dir: Path) -> ColonyTrialResu
             new_agent_id(),
             trial_dir / f"agent_{index}.sqlite3",
             BeliefState(mean=preference_means[index], variance=config.preference_variance),
+            write_ahead_logging=True,
         )
         for index in range(config.num_agents)
     ]

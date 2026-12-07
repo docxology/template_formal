@@ -6,22 +6,21 @@ a real in-process message bus with seeded fault injection, and real
 
 ## Running the suite
 
-From the standalone project root, set `python_minor` to 3.14 or 3.15:
+From the **repository root** (the isolated-venv-resolving invocation this
+project's own gate is bound to — see `ISA.md`'s Changelog for why a bare
+root-venv `pytest` run is not sufficient evidence):
 
-```sh
-python_minor=3.15
-uv sync --locked --python "$python_minor" --extra dev
-uv run --no-sync pytest tests --cov=src --cov-fail-under=90
-MYPYPATH=src uv run --no-sync mypy --strict --explicit-package-bases --namespace-packages src
+```bash
+uv run python scripts/pipeline/stage_01_test.py --project templates/template_formal --project-only
 ```
 
-The package requires Python 3.11 or newer. Follow the
-[rendering guide](rendering.md) for publication builds, which select Python
-3.14 for the analysis and the separate Template renderer.
+Or directly, from the project directory after preparing `dev`, `formal-tools`
+and the real capabilities required by the complete selected suite:
 
-Inside a full template checkout, the Stage 01 test runner uses the
-project environment when invoked with `--project-only`. From the template
-root, pass the project's selector, for example `templates/template_formal`.
+```bash
+.venv/bin/python -I -m pytest tests/ -v
+.venv/bin/python -I -m pytest tests/ --cov=src --cov-report=html --cov-fail-under=90
+```
 
 `pythonpath = [".", "src"]`, `testpaths`, and coverage settings live in
 [`pyproject.toml`](../pyproject.toml); `tests/conftest.py` additionally
@@ -47,7 +46,7 @@ both `template_formal.*` and any repo-root imports.
 
 Zero `MagicMock`/`mocker.patch`/`unittest.mock` anywhere — a repo-wide,
 hard rule (`grep -rn "MagicMock\|mocker.patch\|unittest.mock"
-tests/` must return nothing). Every
+projects/templates/template_formal/tests/` must return nothing). Every
 test in this project backs its claim with a real artifact: an on-disk
 SQLite file via `tmp_path` for anything claiming durability
 (`open_fast_test_database`'s `:memory:` escape hatch is named and
@@ -64,13 +63,13 @@ the floor — check the exact current figure yourself rather than trusting a
 number in this document, since it moves as the suite grows:
 
 ```bash
-uv run --no-sync pytest tests --cov=src --cov-fail-under=90
+uv run python scripts/pipeline/stage_01_test.py --project templates/template_formal --project-only
 ```
 
 ISC-67 (anti-criterion) requires every covered line to be reachable from
 at least one *behavioral* assertion — coverage achieved by testing that a
 type annotation exists, rather than exercising real behavior, does not
-count, and is spot-checked in `docs/ISA.md`'s Verification section.
+count, and is spot-checked in `ISA.md`'s Verification section.
 
 ## The mypy-as-oracle harness
 
@@ -98,7 +97,7 @@ The authoritative invocation is `MYPYPATH=<project>/src` +
 repo-root `mypy --strict` command resolves the same file under two
 different module identities and produces spurious `Generic[...]`/
 `"SessionEndpoint" expects no type arguments` errors unrelated to any real
-defect (`docs/ISA.md`'s Changelog documents the exact repro). Don't invoke mypy
+defect (`ISA.md`'s Changelog documents the exact repro). Don't invoke mypy
 any other way and trust the result.
 
 ## Test parallelization: what `pytest-xdist` actually buys you here
@@ -107,8 +106,8 @@ any other way and trust the result.
 group (`pyproject.toml`), so both of these work:
 
 ```bash
-uv run --no-sync pytest tests/ -n auto
-uv run --no-sync pytest tests/ -n 4
+uv run pytest projects/templates/template_formal/tests/ -n auto
+uv run pytest projects/templates/template_formal/tests/ -n 4
 ```
 
 **Honest finding on wall-clock**: cross-test parallelism speeds up the

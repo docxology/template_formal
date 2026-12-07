@@ -13,6 +13,7 @@ This file contains LaTeX packages and commands that are automatically injected i
 
 % Document layout
 \usepackage{geometry}
+% Include the page-number footer inside the declared physical page margins.
 \geometry{margin=0.25in,includefoot}
 \usepackage{float}
 \usepackage{graphicx}
@@ -55,15 +56,21 @@ This file contains LaTeX packages and commands that are automatically injected i
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{hypothesis}[theorem]{Hypothesis}
 
-% Use an installed Unicode monospace font. TeX Live paths vary by platform.
+% ── Unicode-capable mono font for code listings ──────────────────────
+% JuliaMono (TeX Live 2026) covers the full math/Greek glyph set used in
+% scientific code blocks; the default lmmono lacks \alpha/\mu/\partial/\nabla.
+%
+% Select the installed JuliaMono family through system font discovery.
+% Its Unicode glyphs remain available across TeX distribution layouts.
 \usepackage{fontspec}
-\IfFontExistsTF{JuliaMono}{
-  \setmonofont{JuliaMono}[Scale=MatchLowercase]
-}{
-  \IfFontExistsTF{DejaVu Sans Mono}{
-    \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
-  }{}
-}
+\setmonofont{JuliaMono-Regular}[
+  Scale          = 0.92,
+  Extension      = .ttf,
+  UprightFont    = *,
+  BoldFont       = JuliaMono-Bold,
+  ItalicFont     = JuliaMono-RegularItalic,
+  BoldItalicFont = JuliaMono-BoldItalic,
+]
 
 % Math font for unicode-math: Latin Modern Math (TeX Live) has full BMP
 % coverage including U+2223 (\mid), U+226A/226B (\ll/\gg), and the Greek/
@@ -71,4 +78,13 @@ This file contains LaTeX packages and commands that are automatically injected i
 % unicode-math falls back to lmroman text font which lacks several glyphs
 % and emits "Missing character" warnings on every \mid in math mode.
 \setmathfont{latinmodern-math.otf}
+
+% Keep the mechanism-demo caption ahead of its interpretation.
+\usepackage{placeins}
+
+% Keep interword gaps distinguishable in the Formal manuscript PDF.
+\AtBeginDocument{%
+  \spaceskip=3.6pt plus 1.5pt\relax
+  \hyphenpenalty=10000\relax
+}
 ```

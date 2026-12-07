@@ -13,23 +13,39 @@ a new validated field.
 `java -jar` against it — a real supply-chain risk (a compromised or
 silently-republished release asset would run unverified).
 
-**The fix**, in
-[`scripts/check_formal_specs.sh`](../scripts/check_formal_specs.sh):
+**The fix** is owned by
+[`template_formal.tool_acceptance`](../src/template_formal/tool_acceptance.py);
+[`scripts/check_formal_specs.sh`](../scripts/check_formal_specs.sh) delegates to it.
 
-- The URL is pinned to a specific, dated tag —
-  `https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar`
-  — never `latest`.
-- A hardcoded SHA-256
-  (`TLA_JAR_SHA256="67f9575c3b9ef7a0787b1bded34812862ffe79d711298e5a75b1a77720b19928"`)
-  is verified via `shasum -a 256 -c -` **every run**, whether the jar was
-  just fetched or already cached — so a stale/corrupted/tampered cache is
-  caught too, not just a fresh download.
-- On mismatch: `rm -f "${TLA_JAR}"` then `status=1` — the untrusted file is
-  never left sitting around for a later invocation to reuse, and the
-  script fails loudly rather than silently proceeding.
-- The jar itself is gitignored, not committed — a compiled binary
-  has no place in a strongly-typed *source* template (a separate, earlier
-  Forge finding; see `docs/ISA.md`'s Changelog).
+- Explicit `--acquire` fetches the fixed stable `v1.7.4` artifact from its
+  [official release-download URL](https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar).
+  [GitHub's metadata for asset 184694200](https://api.github.com/repos/tlaplus/tlaplus/releases/assets/184694200)
+  identifies that exact `browser_download_url` and the 2,274,532-byte body.
+  Acquisition uses this single anonymous route, not the asset API, an
+  authenticated fallback, `latest` or the rolling `v1.8.0` pre-release.
+  The asset was built from commit `5a47802b5c391f59ecdd44117981f4ff8c0656ba`;
+  the tag label does not establish version or integrity.
+- The single source-owned `TLC_URL`/`TLC_BYTES`/`TLC_SHA256` tuple binds SHA-256
+  `936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`
+  independently matched through the release download and the asset API on
+  2026-10-13 UTC. Hosted preparation reads those exact literals with stdlib `ast`
+  before dependency setup. Acquisition verifies the full length and hash before
+  replacing the local cache; no trimming or normalization can satisfy a pin.
+- Every run verifies the selected jar, freezes its bytes before execution and
+  rechecks source and tool custody after execution. A changed or unverified
+  provider fails; no mismatch executes. Ordinary checks do not acquire tools.
+- `TEMPLATE_FORMAL_TLC_JAR` can select an authenticated external provider when
+  the local cache is absent. Tool bytes and scratch state remain outside
+  authored source and exports. The compiled jar is never committed.
+- Hosted shell preparation uses the existing GitHub token only in its acquisition
+  step, never as an exported model/SDK/case-worker input. HTTPS-only redirects
+  retain normal cross-origin authorization stripping. Successful acquisition
+  grants neither model-check acceptance nor independent upstream build trust.
+
+The 2026-10-08 observation bound the previous asset 614143604. That historical
+asset's metadata returned HTTP 404 on 2026-10-13 UTC, and its digest does not
+admit the current full JAR. Prior model evidence remains historical; the current
+pin still requires actual positive model checks and the invariant negative control.
 
 ## Construction-time SQL-identifier validation (ISC-70)
 
@@ -68,7 +84,7 @@ before it can reach any raw-SQL f-string (`tests/storage/test_storage_schema.py`
 One documented, non-exploitable residual: `TableSchema.to_ddl`'s DDL
 generation has no guard against a *hypothetical* `object.__setattr__`
 tampering scenario after construction — left as an informational note
-(`docs/ISA.md`'s round-2 audit), since no real code path in this template
+(`ISA.md`'s round-2 audit), since no real code path in this template
 constructs a `TableSchema` from untrusted input.
 
 ## Numeric-boundary consistency: `BeliefState.variance` and `ColonyTrialConfig.preference_variance` (ISC-81/84)
@@ -116,7 +132,7 @@ if self.preference_variance <= 0.0:
     raise ValueError(f"preference_variance must be > 0.0 (matches BeliefState), got {self.preference_variance}")
 ```
 
-**The generalizable lesson** (`docs/ISA.md`'s round-3 Decisions): a
+**The generalizable lesson** (`ISA.md`'s round-3 Decisions): a
 config-level validation fix does not automatically propagate to every
 other constructor of the same underlying value type. Closing a gap at one
 call site is not the same as closing the gap for the type itself — when
