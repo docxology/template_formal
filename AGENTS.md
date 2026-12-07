@@ -16,7 +16,7 @@ counts generated, and add negative controls for verifier-like gates.
 | --- | --- |
 | `src/template_formal/` (domain) | Pure typed domain code — ADTs, session types, affine handles, storage, network, agent, colony — **no** direct `infrastructure` imports |
 | `scripts/` | Thin orchestrators; may import `infrastructure/` and `src/` |
-| `formal/` | Optional Lean 4 + TLA+ side-specs, wired to `scripts/check_formal_specs.sh` only — never decorative |
+| `formal/` | Lean 4 + TLA+ side-specs consumed by the canonical wrapper and real complete-suite acceptance tests; acquire exact tools explicitly, never treat missing capability as success |
 | Live counts | Do not hardcode measured test totals or coverage % in this file |
 
 ## Overview
@@ -91,7 +91,7 @@ flowchart TB
     P --> PY[pyproject.toml<br/>Pytest/coverage/mypy config]
 
     SRC --> SRC_F[types/ids.py · types/result.py · types/phase.py ·<br/>storage/schema.py · storage/db.py · storage/transaction.py ·<br/>protocol/session.py · protocol/errors.py · network/bus.py ·<br/>agent/agent.py · colony/pheromone.py · colony/experiment.py ·<br/>colony/stats.py · colony/nullmodel.py · colony/sweep.py ·<br/>colony/demo.py · colony/visualization.py · colony/analysis.py]
-    SC --> SC_F[00_setup_environment.py · 02_run_analysis.py]
+    SC --> SC_F[00_setup_environment.py · 02_run_analysis.py ·<br/>zz_generate_cover_art.py · check_formal_specs.sh]
     T --> T_F[mypy_fixtures/ · storage/ · protocol/ · network/ · agent/ · colony/ ·<br/>test_mypy_oracle.py · test_types_ids.py · test_types_result.py]
     M --> M_F[00_abstract → 05_results_discussion.md ·<br/>config.yaml · config.yaml.example ·<br/>preamble.md · references.bib]
 
@@ -103,11 +103,32 @@ flowchart TB
     class SRC_F,SC_F,T_F,M_F f
 ```
 
-## Setup and use
+## Installation/Setup
 
-Follow the [testing guide](docs/testing_guide.md) for the standalone
-environment, coverage gate, and strict mypy command. Follow the
-[rendering guide](docs/rendering.md) for analysis and publication outputs.
+Install the monorepo command environment from the **repository root** with
+`uv sync` (see root [`pyproject.toml`](https://github.com/docxology/template/blob/main/pyproject.toml)). For the complete
+isolated project development suite, prepare
+`uv sync --project projects/templates/template_formal --locked --extra dev --extra formal-tools`.
+The SDK dependency declared in `pyproject.toml` belongs to `formal-tools`; selecting `dev` alone does
+not prepare that integration dependency. Independent exported setup requires the
+explicit SDK wheel described in [STANDALONE.md](STANDALONE.md#intentional-non-standalone-dependencies).
+Native Lean/TLC checks retain the prerequisites in [formal/AGENTS.md](formal/AGENTS.md).
+
+## Usage Examples
+
+```bash
+# From the repository root — run the demo colony pipeline
+uv run python projects/templates/template_formal/scripts/02_run_analysis.py
+
+# Run tests with coverage
+uv run pytest projects/templates/template_formal/tests/ --cov=projects/templates/template_formal/src --cov-fail-under=90
+
+# mypy --strict oracle (authoritative form; the bare invocation can spuriously
+# fail under this src-layout -- see README "Prerequisites & verification")
+MYPYPATH=projects/templates/template_formal/src \
+  uv run mypy --strict --explicit-package-bases --namespace-packages \
+  projects/templates/template_formal/src
+```
 
 ## Adding a mypy-oracle fixture
 
@@ -140,12 +161,12 @@ key on.
 
 **Critical Directive**: Before modifying this project, AI agents *must*:
 
-- **Add new Ideal-State Criteria to `docs/ISA.md` before writing code**, not
+- **Add new Ideal-State Criteria to `ISA.md` before writing code**, not
   after. This template's manuscript (@sec:type-architecture,
   @sec:results-discussion) cites specific ISC numbers for every strong
-  claim it makes — a change that isn't backed by an ISC in `docs/ISA.md` has no
+  claim it makes — a change that isn't backed by an ISC in `ISA.md` has no
   stable identifier for the manuscript, `tests/mypy_fixtures/`, or
-  `docs/backlog.md` to point at. Follow `docs/ISA.md`'s existing numbering convention
+  `TODO.md` to point at. Follow `ISA.md`'s existing numbering convention
   (`ISC-N`, grouped by module, anti-criteria called out explicitly) when
   appending — do not renumber existing ISCs, only append new ones or
   supersede one via a `## Decisions`/`## Changelog` entry, per this repo's
@@ -160,11 +181,18 @@ key on.
 - Keep `scripts/` thin — business logic belongs in `src/template_formal/`.
 - Never use `MagicMock`/`unittest.mock`/`mocker.patch` anywhere in `tests/`.
 
+## Testing
+
+```bash
+uv run pytest projects/templates/template_formal/tests/ -v
+uv run pytest projects/templates/template_formal/tests/ --cov=projects/templates/template_formal/src --cov-report=html
+```
+
 ## Optional formal side-spec
 
 `formal/lean/` (Lean 4) and `formal/tla/` (TLA+) model the handshake
 protocol. Both are wired to one real runnable check each via
-`scripts/check_formal_specs.sh` — see [`docs/backlog.md`](docs/backlog.md) for the decision
+`scripts/check_formal_specs.sh` — see [`TODO.md`](TODO.md) for the decision
 record (ISC-35/36: shipped, not cut).
 
 ## Anti-patterns (do not do these)
@@ -191,4 +219,4 @@ See [README.md](README.md) for the project overview and quick start.
 
 - [Root AGENTS.md](https://github.com/docxology/template/blob/main/projects/AGENTS.md) - Template documentation
 - [`../../AGENTS.md`](https://github.com/docxology/template/blob/main/projects/AGENTS.md#permanent-canonical-exemplars) — public exemplar roster
-- [`manuscript/references.bib`](docs/manuscript/references.bib) — full bibliography
+- [`manuscript/references.bib`](manuscript/references.bib) — full bibliography

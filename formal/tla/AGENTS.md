@@ -2,24 +2,25 @@
 
 Parent layer contract: [`../AGENTS.md`](../AGENTS.md).
 
-## The jar is never trusted on the basis of "it's already there"
+## Exact jar custody
 
-`scripts/check_formal_specs.sh` fetches `tla2tools.jar` **only if it's
-missing**, but it verifies the SHA-256 checksum **every single run**,
-fetched-this-time or already-cached — on mismatch it deletes the file and
-fails loudly rather than running an unverified jar. This closed a real
-HIGH-severity finding from a round-2 adversarial pass (`docs/ISA.md` decision log,
-2026-07-09): the jar was originally fetched from a `latest`-style moving
-target with zero integrity verification. If you ever change the fetch URL
-(e.g. to bump the pinned TLA+ release), you **must** also update the
-hardcoded `TLA_JAR_SHA256` in `../scripts/check_formal_specs.sh` to the real
-checksum of that exact new release asset (`shasum -a 256` against a fresh
-download) — never leave the old checksum in place "temporarily," since that
-turns the check into a permanent, silent no-op that always fails (or, if you
-also skip re-verifying, could accept a same-name-different-bytes asset later).
-Pin to a specific dated release tag, never `latest` — a moving download
-target is the whole class of supply-chain risk this discipline exists to
-close.
+The canonical wrapper delegates acquisition and execution to
+[`template_formal.tool_acceptance`](../../src/template_formal/tool_acceptance.py).
+Only explicit `--acquire` downloads the fixed release URL. The stable official
+v1.7.4 asset 184694200 has 2,274,532 bytes and source-owned SHA256
+`936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`, verified
+through two complete downloads on 2026-10-13 UTC, from commit
+`5a47802b5c391f59ecdd44117981f4ff8c0656ba`. The rolling v1.8.0 pre-release is
+rebuilt in place and is not pinned; its earlier digests are historical.
+The Python module owns all three literal pins; both hosted shell routes read
+them with stdlib `ast` before setup. Preserve
+this distinction when refreshing a pin: matching a moving release URL is
+insufficient, and a mismatch must never execute an unverified cached jar.
+
+Every check revalidates the cache and final byte custody. TLC scratch state is
+outside source, and TLC 1.7.4 writes no counterexample trace specification, so
+model checking cannot change the public specification. The negative control must produce exit12
+and its exact `NoFalseEstablishment` violation within the same total deadline.
 
 ## Deadlock disabling is a documented decision, not a workaround
 
@@ -74,24 +75,24 @@ actions the *new* property actually depends on resolving.
    `../../manuscript/05_results_discussion.md` — don't estimate or reuse a
    stale number from a previous run.
 5. If you add a third `.tla` spec, add a corresponding section to
-   [`README.md`](../../docs/reference/formal/tla/README.md) and wire it into
-   `../../scripts/check_formal_specs.sh`'s `status` accumulator (see
+   [`README.md`](README.md) and wire it into
+   `../../scripts/check_formal_specs.sh`'s bound check list (see
    `../AGENTS.md`'s note on extending that script).
 
 ## Run
 
 ```bash
-cd formal/tla
+cd projects/templates/template_formal/formal/tla
 java -jar tla2tools.jar -config AntProtocol.cfg AntProtocol.tla
 java -jar tla2tools.jar -config AntProtocolFaulty.cfg AntProtocolFaulty.tla
 ```
 
 Or via the combined, checksum-verified wrapper:
-`scripts/check_formal_specs.sh` (runs both as the second and third of three checks).
+`scripts/check_formal_specs.sh` (runs both positive models and the required negative control).
 
 ## See also
 
-- [`README.md`](../../docs/reference/formal/tla/README.md) — what each spec's variables/actions/properties mean
+- [`README.md`](README.md) — what each spec's variables/actions/properties mean
 - [`../AGENTS.md`](../AGENTS.md) — the `formal/` directory's wiring requirement
 - [`../lean/AGENTS.md`](../lean/AGENTS.md) — the sibling Lean spec's own editing rules (a useful contrast: kernel-checked proof vs. exhaustive state enumeration)
 - [`../../scripts/check_formal_specs.sh`](../../scripts/check_formal_specs.sh)

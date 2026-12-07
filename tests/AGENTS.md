@@ -1,8 +1,8 @@
 # `tests/` — Agent Guide
 
 One subdirectory per `src/template_formal/` subpackage; the current collected
-test total is in [`COUNTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/_generated/COUNTS.md). See
-[`README.md`](../docs/reference/tests/README.md) for the full directory-to-responsibility map, the
+test total is in [`COUNTS.md`](../../../../docs/_generated/COUNTS.md). See
+[`README.md`](README.md) for the full directory-to-responsibility map, the
 mypy-oracle harness mechanics, and measured xdist timing.
 
 ## Contracts agents must honor
@@ -19,8 +19,11 @@ mypy-oracle harness mechanics, and measured xdist timing.
   emits (captured by actually running mypy against the fixture, not
   predicted). A `bad_*.py` fixture with no map entry raises `KeyError` by
   design — this is intentional, not a bug to silence.
-- **Coverage floor is 90%.** Run the coverage command below
-  before treating a change as complete. The gate fails below 90%.
+- **Coverage floor is 90%.** Current measurements belong in the generated
+  counts and source-bound acceptance receipts. Run
+  `uv run pytest tests -q --cov=src/template_formal --cov-report=term-missing`
+  before treating a change as complete; a merge that drops coverage below
+  90% fails CI.
 - **The two heavy sweep test files are sequential by design.**
   `test_colony_convergence_statistics.py` and
   `test_colony_experiments_extended.py` each run hundreds of real trials in
@@ -35,26 +38,20 @@ mypy-oracle harness mechanics, and measured xdist timing.
 
 ## Running tests
 
-From the standalone repository root, install the locked development
-dependencies before running pytest. See the [testing guide](../docs/testing_guide.md)
-for the strict mypy check and suite details.
-
 ```bash
-uv sync --locked --python 3.14 --extra dev
-
-# Without coverage
-uv run --no-sync python -m pytest tests -q
-
-# Type-checking fixtures
-uv run --no-sync python -m pytest tests/test_mypy_oracle.py -q
+# From the project directory
+uv run pytest tests -q
 
 # With coverage
-uv run --no-sync python -m pytest tests -q --cov=src --cov-report=term-missing --cov-fail-under=90
+uv run pytest tests -q --cov=src/template_formal --cov-report=term-missing
+
+# From the monorepo root (equivalent, see root AGENTS.md)
+uv run pytest projects/templates/template_formal/tests/ --cov=projects/templates/template_formal/src --cov-fail-under=90
 ```
 
 ## See also
 
 - [`../src/template_formal/AGENTS.md`](../src/template_formal/AGENTS.md) —
   the honesty-line discipline these tests exist to enforce.
-- [`../ISA.md`](../docs/ISA.md) — ISC numbers cited throughout this suite's
-  docstrings (ISC-1..122).
+- [`../ISA.md`](../ISA.md) — criterion and verification history cited throughout
+  this suite's docstrings.
