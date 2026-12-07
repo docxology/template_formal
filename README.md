@@ -1,5 +1,7 @@
 # Formal — Strongly-Typed Multiagent Ant-Robot Colony Exemplar
 
+**Publication:** Formal — Strongly-Typed Multiagent Ant-Robot Colony Exemplar — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.21298885](https://doi.org/10.5281/zenodo.21298885) · [Cite this work](CITATION.cff)
+
 Research project demonstrating illegal-states-unrepresentable design — algebraic
 data types, session-typed protocol state machines, and affine-discipline
 resource handles — applied to a decentralized multiagent simulation. Exemplar
