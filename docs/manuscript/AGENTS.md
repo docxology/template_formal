@@ -5,7 +5,7 @@ permanent exemplar's `manuscript/` carries one (`template_active_inference`,
 `template_code_project`, `template_textbook`, …) — `template_formal`'s was a
 real, tracked gap, not an intentional omission; this file closes it.
 
-Repository-wide manuscript rules: [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md).
+Repository-wide manuscript rules: [`../../../docs/guides/manuscript-semantics.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/manuscript-semantics.md).
 Project-level layer contract: [`../AGENTS.md`](../AGENTS.md).
 
 ## What makes this manuscript different from most siblings
@@ -86,5 +86,5 @@ Or run stages 2-4 together via the core pipeline:
 
 - [`README.md`](README.md) — file inventory and human quick-reference
 - [`../AGENTS.md`](../AGENTS.md) — project layer contract (`src/` vs `scripts/` vs `formal/`)
-- [`../formal/README.md`](../formal/README.md) — the side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" and §"Formal side-spec expansion" report on
-- [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics
+- [`../formal/README.md`](../../formal/README.md) — the side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" and §"Formal side-spec expansion" report on
+- [`../../../docs/guides/manuscript-semantics.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics
