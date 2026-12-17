@@ -6,6 +6,7 @@ for setup and the [type-system guide](../type_system_guide.md) for terminology.
 
 | Reference | What it covers |
 | --- | --- |
+| [API reference](../api/README.md) | Domain exports, local helpers, and commands |
 | [Python package](src/template_formal/README.md) | Types, storage, session states, and the colony model |
 | [Tests and fixtures](tests/README.md) | Runtime checks and the `mypy --strict` fixture suite |
 | [Formal models](formal/README.md) | The optional Lean model and TLA+ specifications |

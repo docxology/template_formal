@@ -10,6 +10,7 @@ scientific claim on top of the type architecture.
 | Doc | Purpose |
 | --- | --- |
 | [`README.md`](README.md) | Human entry point + guide index |
+| [`api/`](api/AGENTS.md) | Domain exports, commands, and evidence boundaries |
 | [`architecture.md`](architecture.md) | Two-layer + thin-orchestrator design as applied here: `types → {storage, protocol, network} → agent → colony` |
 | [`type_system_guide.md`](type_system_guide.md) | The strong-typing vocabulary; the mypy-proves-vs-runtime-discipline line; the mypy-oracle fixture convention |
 | [`formal_methods_guide.md`](formal_methods_guide.md) | Lean 4 + TLA+ side-specs: what they check, how to run them, the near-vacuity lesson |
@@ -51,7 +52,7 @@ scientific claim on top of the type architecture.
 ## Status
 
 This exemplar is a **tracked public canonical project** (see
-[`docs/_generated/active_projects.md`](../../../../docs/_generated/active_projects.md)).
+[`docs/_generated/active_projects.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/_generated/active_projects.md)).
 
 ## See also
 
@@ -59,5 +60,5 @@ This exemplar is a **tracked public canonical project** (see
   fixture protocol, anti-patterns
 - [`../ISA.md`](../ISA.md) — the full Ideal-State Artifact: every ISC, the
   adversarial-round Decisions/Changelog history, and Verification trail
-- [`../manuscript/`](../manuscript) — the rendered argument these guides
+- [`../manuscript/`](manuscript/README.md) — the rendered argument these guides
   summarize practically for an extending agent
