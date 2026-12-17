@@ -298,7 +298,8 @@ quick reference commands, and pitfalls.
 ## Template integrity
 
 - Forward backlog: [`TODO.md`](TODO.md).
-- Copy-and-customize config: [`manuscript/config.yaml.example`](manuscript/config.yaml.example).
+- [Python interfaces and checkout commands](docs/api/README.md).
+- Copy-and-customize config: [`manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
 - Project validation: `uv run pytest projects/templates/template_formal/tests/ --cov=projects/templates/template_formal/src --cov-fail-under=90`.
 - Repo drift validation: `uv run python scripts/audit/check_template_drift.py --strict`.
 
@@ -324,5 +325,5 @@ and cannot silently fall through to an external tool.
 
 Default CI builds this template's wheel and runs focused behavioral tests. Further
 hardening can add genuine Lean proofs and TLC model checks with pinned external tools. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](../../../docs/development/ci.md) for commands
+see [functional CI and hardening](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/development/ci.md) for commands
 and the evidence each lane establishes.

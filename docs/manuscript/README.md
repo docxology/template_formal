@@ -70,7 +70,9 @@ uv run python -m infrastructure.validation.cli markdown projects/templates/templ
 
 ## See also
 
+- [Pinned standalone renderer](../rendering.md#run-the-pinned-renderer) at [Template revision `87704fe`](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2).
+
 - [`AGENTS.md`](AGENTS.md) — editing rules for this directory
-- [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics
+- [`../../../docs/guides/manuscript-semantics.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics
 - [`../AGENTS.md`](../AGENTS.md) — project-level layer contract
-- [`../formal/README.md`](../formal/README.md) — the optional formal side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" reports on
+- [`../formal/README.md`](../../formal/README.md) — the optional formal side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" reports on

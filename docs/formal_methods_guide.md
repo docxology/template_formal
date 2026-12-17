@@ -65,7 +65,7 @@ That is because the invariant is built entirely on `iSentHello`/`rSentAck`
 reset — so it certifies **send-provenance** ("a real message was genuinely
 sent by the other peer, at some point"), not **content-integrity**
 ("the specific delivered frame was uncorrupted"). See
-[`manuscript/05_results_discussion.md`](../manuscript/05_results_discussion.md)'s
+[`manuscript/05_results_discussion.md`](manuscript/05_results_discussion.md)'s
 Theorem 12, clause (iii), for the corrected wording.
 
 ### TLA+ negative control — [`AntProtocolFaultyNegControl.tla`](../formal/tla/AntProtocolFaultyNegControl.tla)
@@ -88,9 +88,10 @@ control itself is vacuous. TLC's own exit code is not used directly for
 this check (a genuine violation makes it non-zero); the script captures
 the output text via `|| true` and greps it for the violation string.
 
-All three TLA+ models are re-run as part of `check_formal_specs.sh` (Lean:
-`lake build`; TLA+: TLC against each `.cfg`, in order — ideal protocol,
-faulty two-peer, then the negative control with inverted logic). Requires
+The launcher elaborates the pinned Lean source with `lake env lean` and
+runs TLC against the ideal and faulty configurations and the negative
+control. The [launcher and acceptance service](api/README.md#other-importable-interfaces)
+own the bounded run and receipt. Requires
 `lake`/`elan` on `PATH` and a Java runtime for TLC (`FORMAL_JAVA_BIN`
 overrides the binary).
 
@@ -100,13 +101,14 @@ overrides the binary).
 uv run bash projects/templates/template_formal/scripts/check_formal_specs.sh
 ```
 
-`tla2tools.jar` is **not** committed (a multi-MB binary has no place in a
-strongly-typed *source* template) — the script fetches it on first run
-from a pinned, dated `tlaplus/tlaplus` release tag (never `latest`) and
-verifies its SHA-256 before any `java -jar` invocation; a checksum mismatch
-deletes the file and fails loudly (see the
-[security guide](security_guide.md) for the full story). The jar is cached
-under `formal/tla/` (gitignored) after the first successful fetch.
+From the standalone repository, use `scripts/check_formal_specs.sh` with
+`FORMAL_PYTHON_BIN` set to the prepared Python environment if needed.
+The launcher uses the required SDK and a prepared Lean toolchain and Java
+runtime. It checks the expected TLC JAR identity before running the models.
+Use the existing local JAR cache or an explicitly supplied provider. Tool
+acquisition requires `--acquire`; use `--receipt PATH` when you need a retained
+result. The [API reference](api/README.md#checkout-commands-and-evidence-boundaries)
+describes the scope of the result.
 
 ## Extending either spec safely: the near-vacuity lesson (read this before adding a theorem)
 

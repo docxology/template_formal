@@ -9,7 +9,7 @@ does path wiring, I/O, and printing only.
 | [`00_setup_environment.py`](../../scripts/00_setup_environment.py) | Pre-flight check for manuscript rendering prerequisites. Calls `infrastructure.rendering.preflight.run_manuscript_preflight` — the same helper `template_code_project/scripts/00_preflight.py` reuses — and reports the result. |
 | [`02_run_analysis.py`](../../scripts/02_run_analysis.py) | One call into the source-owned analysis service: `template_formal.colony.analysis.run_publication_analysis` runs the deterministic 3-agent/5-tick demo plus the N=40 seeded heterogeneous sweep (the same real harness `tests/colony/test_colony_convergence_statistics.py` uses at N=150), writes the JSON summaries, the figures, and the figure registry, and returns the artifact paths — the script prints those paths for manifest collection. |
 | [`zz_generate_cover_art.py`](../../scripts/zz_generate_cover_art.py) | Regenerates the committed title-page cover art (`docs/manuscript/figures/cover_colony.png`) via `template_formal.colony.cover_art.require_cover_art` — a fail-closed wrapper (unwritable destination raises rather than silently exiting) over the deterministic, seeded `generate_cover_art`. Prints the written path for manifest collection. |
-| [`check_formal_specs.sh`](../../scripts/check_formal_specs.sh) | Runs the optional Lean 4 build (`lake build` under `formal/lean/`) and the TLA+ TLC model check (`formal/tla/`) and exits non-zero if any check fails. Fetches `tla2tools.jar` on first run from a pinned, dated GitHub release tag and verifies it against a hardcoded SHA-256 before ever invoking it. |
+| [`check_formal_specs.sh`](../../scripts/check_formal_specs.sh) | Delegates to the optional Lean and TLC acceptance launcher. Use a qualified installed SDK and pinned local tools. Acquisition is opt-in, and the receipt records pass, failure, blocker, or timeout. See the [formal methods guide](../formal_methods_guide.md#running-the-checks). |
 
 ## Thin-orchestrator contract
 
@@ -25,10 +25,9 @@ see those modules' docstrings. `00_setup_environment.py`,
 `check_formal_specs.sh` are the same pattern in miniature: `00_setup_environment.py`
 calls one shared `infrastructure.rendering.preflight` function and reports
 its result; `zz_generate_cover_art.py` calls `colony.cover_art.require_cover_art`
-and prints the written path; `check_formal_specs.sh` shells out to `lake` and `java -jar
-tla2tools.jar` and reports their exit codes — nothing here decides *how* a
-Lean proof or a TLA+ spec is checked, only whether the process wiring
-succeeded.
+and prints the written path. `check_formal_specs.sh` invokes the source-owned
+[launcher](../../src/template_formal/_tool_launcher.py) for bounded tool custody and
+checks the declared Lean and TLC models through the acceptance service.
 
 Concretely, if you're about to add a `def` with a loop, a conditional beyond
 argument validation, or any numeric computation to a file in this directory —

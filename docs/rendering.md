@@ -2,12 +2,18 @@
 
 ## Generate the analysis artifacts
 
-From the standalone project root, use Python 3.14 to keep the locked plotting
-versions selected for publication:
+From the standalone project root, install the locked Python 3.14 dependencies
+into a disposable environment. The exported lock retains the monorepo path for
+the optional formal-tools SDK. Exporting the `dev` requirements omits that
+optional SDK and preserves the locked plotting packages and their hashes.
 
 ```sh
-uv sync --locked --python 3.14 --extra dev
-MPLBACKEND=Agg uv run --no-sync python scripts/02_run_analysis.py
+requirements="$(mktemp)"
+uv export --frozen --no-emit-project --extra dev --format requirements.txt --output-file "$requirements"
+uv venv --python 3.14 .venv
+uv pip install --no-sources --python .venv/bin/python --require-hashes -r "$requirements"
+uv pip install --no-sources --no-deps --python .venv/bin/python .
+MPLBACKEND=Agg .venv/bin/python -I scripts/02_run_analysis.py
 ```
 
 The analysis writes demo and sweep summaries, the demo agents' SQLite
@@ -15,7 +21,7 @@ files, and the sweep databases to `output/data/`. It writes two PNGs and
 their figure registry to `output/figures/`. The
 [claim ledger](../data/claim_ledger.yaml) connects claims to evidence.
 The committed title-page illustration can be regenerated separately with
-`uv run --no-sync python scripts/zz_generate_cover_art.py`.
+`.venv/bin/python -I scripts/zz_generate_cover_art.py`.
 
 ## Run the pinned renderer
 
