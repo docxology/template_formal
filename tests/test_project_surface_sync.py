@@ -3,14 +3,17 @@ from pathlib import Path
 
 import yaml
 
+from infrastructure.core.project_paths import resolve_source_manuscript_dir
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MANUSCRIPT_ROOT = resolve_source_manuscript_dir(PROJECT_ROOT)
 
 
 def test_experiment_plan_figures_are_referenced_by_the_manuscript() -> None:
     plan = yaml.safe_load((PROJECT_ROOT / "experiment_plan.yaml").read_text(encoding="utf-8"))
     expected = set(plan["expected_figures"])
-    manuscript = (PROJECT_ROOT / "manuscript" / "05_results_discussion.md").read_text(encoding="utf-8")
+    manuscript = (MANUSCRIPT_ROOT / "05_results_discussion.md").read_text(encoding="utf-8")
     referenced = set(re.findall(r"\{#(fig:[^}]+)\}", manuscript))
     assert expected == referenced == {"fig:demo-convergence", "fig:convergence-tick-distribution"}
 
@@ -21,9 +24,9 @@ def test_live_fixture_and_documentation_surfaces_are_synchronized() -> None:
     assert len(bad_fixtures) == 6
     assert len(good_fixtures) == 3
 
-    abstract = (PROJECT_ROOT / "manuscript" / "00_abstract.md").read_text(encoding="utf-8")
+    abstract = (MANUSCRIPT_ROOT / "00_abstract.md").read_text(encoding="utf-8")
     tests_readme = (PROJECT_ROOT / "tests" / "README.md").read_text(encoding="utf-8")
-    results = (PROJECT_ROOT / "manuscript" / "05_results_discussion.md").read_text(encoding="utf-8")
+    results = (MANUSCRIPT_ROOT / "05_results_discussion.md").read_text(encoding="utf-8")
     assert "six known-bad" in abstract
     assert "eleven pre-registered analyses" in abstract
     assert "docs/_generated/COUNTS.md" in tests_readme
