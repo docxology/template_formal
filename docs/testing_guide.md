@@ -22,6 +22,14 @@ and the real capabilities required by the complete selected suite:
 .venv/bin/python -I -m pytest tests/ --cov=src --cov-report=html --cov-fail-under=90
 ```
 
+The standalone export retains the monorepo-only SDK source in its lock
+configuration and moves the manuscript under `docs/manuscript/`. In a
+standalone environment, supply the genuine `research-project-template==5.2.0`
+wheel for `formal-tools` from the [recorded export source](https://github.com/docxology/template/commit/5f6566160ed5787b91a20fab984d31ce1366a8ee).
+The project-surface and analysis tests use the SDK to resolve the tracked
+manuscript in both the standalone and monorepo layouts. The separate
+[pinned Template renderer](rendering.md) builds the descriptive manuscript.
+
 `pythonpath = [".", "src"]`, `testpaths`, and coverage settings live in
 [`pyproject.toml`](../pyproject.toml); `tests/conftest.py` additionally
 inserts the repo root and project root onto `sys.path` so tests resolve

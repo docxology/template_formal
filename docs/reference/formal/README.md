@@ -3,9 +3,9 @@
 The project’s `formal/` directory holds
 two independent, non-Python, mathematically-checked models of the same
 handshake protocol that `src/template_formal/protocol/session.py` implements
-at runtime. Neither is required to build, test, or render this exemplar —
-`pytest`, `mypy --strict`, and the manuscript pipeline never touch this
-directory. It exists to back one specific claim in the manuscript
+at runtime. The manuscript render and core domain tests have separate inputs.
+The complete native suite includes formal-tool acceptance tests that use
+this directory and require the declared external tools. It exists to back one specific claim in the manuscript
 (`05_results_discussion.md` §"The optional formal side-spec: shipped, not
 cut"): that a static-typing exemplar can also show what a *proof assistant*
 and a *model checker* — not just `mypy` — establish about the same protocol,
@@ -62,11 +62,10 @@ and the negative control) into a single pass/fail exit code — see its own head
 comment for the exact requirements and
 [`AGENTS.md`](../../../formal/AGENTS.md) below for what each check does and
 why the script is structured the way it is. Both toolchains are **optional
-and non-default**: neither `lake`/`elan` nor a Java runtime is a dependency of
-the core pipeline, `pytest`, or CI's default job matrix. Install them only if
-you want to re-run the formal side yourself:
+for domain use** and required by the complete formal-tool acceptance suite.
+Prepare them when running those checks:
 
-- **Lean 4 / `lake`**: via [elan](https://github.com/leanprover/elan) — `export PATH="$HOME/.elan/bin:$PATH"`. Pins to `leanprover/lean4:v4.35.0` (`formal/lean/lean-toolchain`); `lake build` will fetch that toolchain on first run if elan is installed.
+- **Lean 4 / `lake`**: via [elan](https://github.com/leanprover/elan) — `export PATH="$HOME/.elan/bin:$PATH"`. Use `leanprover/lean4:v4.35.0` from `formal/lean/lean-toolchain`. The launcher requests acquisition only when started with `--acquire`.
 - **Java runtime for TLC**: any recent JDK (e.g. `/opt/homebrew/opt/openjdk@17/bin/java` on macOS via Homebrew); override the binary path with `FORMAL_JAVA_BIN` if it isn't on `PATH`.
 
 ## See also

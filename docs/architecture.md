@@ -16,7 +16,7 @@ repository's build machinery.
 Each layer owns exactly one of the paper's typed-design concerns, and each
 is exercised by the colony coordination loop at the bottom, never bypassed.
 This is the real diagram from
-[`manuscript/02_type_architecture.md`](../manuscript/02_type_architecture.md)
+[`manuscript/02_type_architecture.md`](manuscript/02_type_architecture.md)
 (reused here, not re-derived — the manuscript is the source of truth for
 this graph):
 
