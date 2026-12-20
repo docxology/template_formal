@@ -50,14 +50,15 @@ uniqueness or affine typing on it.
 
 ## Zero `sorry`, zero extra axioms
 
-This is a hard discipline, not a slogan: `grep -n 'sorry\|admit' AntProtocol.lean`
-must return nothing, and every `#print axioms` line at the bottom of the file
-must report only Lean's own core axioms (`propext`, `Classical.choice`,
-`Quot.sound` — whichever subset the specific proof actually needs), never a
-project-introduced `axiom` declaration. A theorem proved via `sorry` type-checks
-but proves nothing; a hidden extra `axiom` can make a false statement provable.
-Neither exists in this file — confirm with `lake build` (below) plus reading
-the seven `#print axioms` outputs.
+From the repository root, use
+`grep -nE 'sorry|admit' formal/lean/AntProtocol.lean` to locate mentions of
+the placeholders. The opening comment mentions both. Review matches in
+proof code, then inspect the seven `#print axioms` outputs from a clean
+`lake build`. Each output should list only the Lean core axioms the
+specific proof depends on (a subset of `propext`, `Classical.choice`,
+and `Quot.sound`) or report no dependencies. A placeholder or
+project-introduced axiom can let a build exit successfully without
+establishing the intended claim.
 
 ## Build
 

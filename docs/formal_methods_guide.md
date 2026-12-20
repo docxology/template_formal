@@ -100,12 +100,16 @@ overrides the binary).
 
 ## Running the checks
 
+Run the following command from the Template monorepo root for its in-tree
+exemplar:
+
 ```bash
 uv run bash projects/templates/template_formal/scripts/check_formal_specs.sh
 ```
 
-From the standalone repository, use `scripts/check_formal_specs.sh` with
-`FORMAL_PYTHON_BIN` set to the prepared Python environment if needed.
+From the standalone Formal repository root, run
+`scripts/check_formal_specs.sh`. If needed, set `FORMAL_PYTHON_BIN` to the
+Python executable in the prepared local environment.
 The launcher uses the required SDK and a prepared Lean toolchain and Java
 runtime. It checks the expected TLC JAR identity before running the models.
 Use the existing local JAR cache or an explicitly supplied provider. Tool
