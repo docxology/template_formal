@@ -20,8 +20,10 @@ The analysis writes demo and sweep summaries, the demo agents' SQLite
 files, and the sweep databases to `output/data/`. It writes two PNGs and
 their figure registry to `output/figures/`. The
 [claim ledger](../data/claim_ledger.yaml) connects claims to evidence.
-The committed title-page illustration can be regenerated separately with
-`.venv/bin/python -I scripts/zz_generate_cover_art.py`.
+The renderer uses the committed title-page illustration
+`docs/manuscript/figures/cover_colony.png`. To regenerate it, run
+`MPLBACKEND=Agg .venv/bin/python -I scripts/zz_generate_cover_art.py` before
+Stage 03.
 
 ## Run the pinned renderer
 
@@ -51,16 +53,25 @@ uv run --no-sync python scripts/pipeline/stage_03_render.py --project "$formal_p
 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project "$formal_project"
 ```
 
-The pipeline finds the source, [metadata](manuscript/config.yaml),
-[LaTeX preamble](manuscript/preamble.md), bibliography, and cover under
-`docs/manuscript/`. Register the manuscript paths in Git's index before
-running Stage 04 so provenance can include them. If the project already
-lives inside the template checkout, use its existing project selector.
+Stage 03 reads [`docs/manuscript/config.yaml`](manuscript/config.yaml),
+[`docs/manuscript/preamble.md`](manuscript/preamble.md), the authored chapters,
+the bibliography, and the cover. Register the manuscript paths in Git's
+index before running Stage 04 so provenance can include them.
 
-The standalone project receives the combined PDF in `output/pdf/`,
-combined HTML in `output/web/index.html`, and section slide decks in
-`output/slides/`. Stage 04 writes `validation_report.json` and
-`rendered_provenance.json` in `output/reports/`. Check the combined
-editions for the ordered sections, bibliography, embedded analysis
-figures, and the two architecture diagrams. Regeneration may update the committed
-`output/` snapshot.
+For a project already inside the Template checkout, use its path relative
+to `projects/` in the two stage commands. For example, use
+`--project templates/template_formal` for the exemplar under
+`projects/templates/template_formal/`. The linked standalone example above
+uses `working/<checkout-directory>`.
+
+From the project root, the expected editions are
+`output/pdf/template_formal_combined.pdf`, `output/web/index.html`, and
+`output/slides/*_slides.pdf` for the section decks. Stage 04 checks the
+enabled editions, Markdown, figure registry, and evidence registry.
+After Stage 04 exits zero, check that
+`output/reports/validation_report.json` has `summary.all_passed: true` and
+that `output/reports/rendered_provenance.json` was generated for the render.
+
+Check the combined editions for section order, bibliography, embedded
+analysis figures, and architecture diagrams. Regeneration may update
+the committed `output/` snapshot.

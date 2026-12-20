@@ -17,8 +17,8 @@ other.
 ## What is actually proved (verify this list yourself before trusting it)
 
 The file's own closing lines are the source of truth, not this README —
-run `grep -n '#print axioms' AntProtocol.lean` or open the file's last
-seven lines directly. As of the current file, seven theorems are proved and
+from the repository root, run `grep -n '#print axioms' formal/lean/AntProtocol.lean`
+or open the [model](../../../../formal/lean/AntProtocol.lean) directly. As of the current file, seven theorems are proved and
 each has a trailing `#print axioms` check:
 
 | Theorem | Claim |
@@ -29,7 +29,7 @@ each has a trailing `#print axioms` check:
 | `phase_exhaustive` | `Phase` has exactly four inhabitants — `idle`, `handshaking`, `established`, `closed` — nothing else. |
 | `closed_is_terminal` | No legal one-step transition exists out of `closed` in any direction. |
 | `session_token_use_succeeds` | Non-vacuity witness: a fresh `SessionToken` can be constructed and consumed once. |
-| `cannot_reuse_consumed_token` | The affine-discipline core claim: no well-typed proof term can license consuming an already-consumed `SessionToken` a second time — the precondition a second call would need is provably unsatisfiable. |
+| `cannot_reuse_consumed_token` | If `h : t.used = false`, a second call on the returned token `t.use h` would require `(t.use h).used = false`. The theorem proves that hypothesis implies `False`. |
 
 Three additional theorems (`established_reachable`,
 `closed_reachable_via_established`, `closed_reachable_via_abort`) exist purely
@@ -43,9 +43,10 @@ satisfied.
 `SessionConsumedError` enforces at runtime in `protocol/session.py`
 (`IdleSession.open`, `.accept_hello`, `HandshakingSession.complete`,
 `EstablishedSession.close`) — as a plain Lean `structure` with a `used : Bool`
-field, since this file is mathlib-free and has no algebraic linear/affine
-type machinery available. The precondition on `SessionToken.use` is the
-type-level analogue of the Python's `if self._consumed: raise ...` guard.
+field. `SessionToken.use` returns a token with `used = true`, which is the
+modeled counterpart of the Python guard. The result concerns the returned
+value. The original Lean value remains available, and the model imposes no
+uniqueness or affine typing on it.
 
 ## Zero `sorry`, zero extra axioms
 
