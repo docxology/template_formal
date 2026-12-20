@@ -10,7 +10,7 @@ for setup and the [type-system guide](../type_system_guide.md) for terminology.
 | [Python package](src/template_formal/README.md) | Types, storage, session states, and the colony model |
 | [Tests and fixtures](tests/README.md) | Runtime checks and the `mypy --strict` fixture suite |
 | [Formal models](formal/README.md) | The optional Lean model and TLA+ specifications |
-| [Claim ledger](data.md) | Source and artifact paths for quantitative manuscript claims |
+| [Claim ledger guide](data.md) | Source and artifact paths for quantitative manuscript claims |
 | [Scripts](scripts.md) | Entrypoints for analysis, figures, render preflight, and formal checks |
 
 The type-checker fixtures cover claims such as distinct identifier types and

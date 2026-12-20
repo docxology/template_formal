@@ -927,14 +927,14 @@ by a clean `lake build` — depending on no axioms beyond Lean’s own kernel:
 of the type — a background exhaustiveness fact the earlier revision left
 implicit), `closed_is_terminal` (no `Step` relation has `closed` as its
 source — the direct Lean counterpart of “no outgoing edges from the
-`ClosedSession` phase” in `protocol/session.py`), a minimal affine
-`SessionToken`/`use` model plus `cannot_reuse_consumed_token` (the
-precondition a second, un-reassigned `use` call would need is
-unsatisfiable — the first Lean counterpart to the runtime
-`SessionConsumedError` discipline the type system cannot close, per
-@sec:type-architecture), and `no_direct_idle_to_established` — which
-*replaces* the prior `no_skip_to_established`, discarded because it
-reduced to a restatement of `established_requires_handshaking` via a
+`ClosedSession` phase” in `protocol/session.py`), a state-flag
+`SessionToken` model plus `cannot_reuse_consumed_token` (a second `use`
+call on the returned token requires `used = false`, while the returned
+token has `used = true`). The original Lean value remains available,
+and the model imposes no uniqueness or affine typing on it, per
+@sec:type-architecture. The audited additions also include
+`no_direct_idle_to_established`, which replaces `no_skip_to_established`.
+The earlier theorem reduced to a restatement of `established_requires_handshaking` via a
 vacuously-true `Reaches idle idle` conjunct rather than proving the
 one-step non-existence claim its name promised. Re-verified directly:
 `lake build` → `Build completed successfully (3 jobs)`, with all 7
