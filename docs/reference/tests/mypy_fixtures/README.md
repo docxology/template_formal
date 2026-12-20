@@ -1,13 +1,14 @@
 # `tests/mypy_fixtures/` — the mypy-as-oracle fixture corpus
 
-Every claim in this template's `docs/ISA.md` of the form "mypy --strict rejects
-X" is worthless until something in this session actually invokes
-`mypy --strict` and watches it reject `X`. That proof-of-detection harness
-lives in [`../test_mypy_oracle.py`](../../../../tests/test_mypy_oracle.py); this directory
-holds the fixtures it type-checks. Nothing here is ever imported or
-executed by pytest — every fixture is a standalone `.py` file that only
-ever passes through `mypy --strict --explicit-package-bases
---namespace-packages` as a subprocess target.
+The [oracle harness](../../../../tests/test_mypy_oracle.py) sends each
+[fixture](../../../../tests/mypy_fixtures/) to a mypy subprocess for static
+checking. Pytest does not import or execute the fixture files. The standalone
+[`uv.lock`](../../../../uv.lock) resolves mypy to `2.4.1`, and
+[`pyproject.toml`](../../../../pyproject.toml) defines `[tool.mypy]` for Python
+3.14. The harness runs `python -m mypy --strict --explicit-package-bases
+--namespace-packages --no-error-summary` from the project root with `MYPYPATH`
+pointing to `src/`. The expected diagnostic strings below are tied to the
+locked checker version and these invocation settings.
 
 ## Naming convention
 
@@ -19,12 +20,10 @@ list — adding a correctly-named file is enough to bring it under test:
 | `bad_*.py` | `_bad_fixtures()` (`glob("bad_*.py")`) | make `mypy --strict` **exit non-zero**, with stdout containing a specific, hand-captured error substring |
 | `good_*.py` | `_good_fixtures()` (`glob("good_*.py")`) | make `mypy --strict` **exit 0** (positive-control regression guard) |
 
-A `bad_*.py` fixture with no entry in `test_mypy_oracle.py`'s
-`_EXPECTED_BAD_FIXTURE_SUBSTRINGS` dict is deliberately **not** a silent
-pass — the test raises `KeyError` the moment mypy runs, forcing whoever
-added the fixture to capture its real error text and bind it into the dict
-(see that file's module docstring for why a generic `"error:" in stdout`
-check would be a hollow gate).
+The test looks up the expected diagnostic for each `bad_*.py` fixture in
+`_EXPECTED_BAD_FIXTURE_SUBSTRINGS` before invoking mypy. An unmapped fixture
+raises `KeyError`. Capture the actual diagnostic and add its expected
+substring when adding a negative fixture.
 
 ## Current fixtures and their bound invariant
 
@@ -32,7 +31,7 @@ check would be a hollow gate).
 | --- | --- | --- | --- |
 | `bad_id_mixing.py` | ISC-2 | An `AgentId` cannot be passed where a `MessageId` is expected — distinct `NewType`s over the same runtime `UUID` are not interchangeable to mypy. | `Argument 1 to "wants_a_message_id" has incompatible type "AgentId"; expected "MessageId"` |
 | `bad_result_nonexhaustive.py` | ISC-4 | A `match` over `Result[int, str]` that handles only `Ok` and falls through to `assert_never` is rejected — the un-narrowed `Err[str]` possibility still reaches the call site. | `Argument 1 to "assert_never" has incompatible type "Err[str]"; expected "Never"` |
-| `bad_isolation_level.py` | ISC-15 | `open_database(..., isolation_level=...)` rejects an arbitrary `str`; only the three-member `Literal` is accepted. | `Argument "isolation_level" to "open_database" has incompatible type "str"; expected "Literal['deferred', 'immediate', 'exclusive']"` |
+| `bad_isolation_level.py` | ISC-15 | The fixture passes `"bogus"` to a three-member literal parameter and expects a type error. | `Argument "isolation_level" to "open_database" has incompatible type "Literal['bogus']"; expected "Literal['deferred', 'immediate', 'exclusive']"` |
 | `bad_phase_transition.py` | ISC-18 | `IdleSession` has no `send` method at all — it is genuinely absent from the class, not merely guarded — so calling it is a static, not a runtime, error. | `"IdleSession" has no attribute "send"` |
 | `bad_pheromone_protocol_violation.py` | ISC-32 | A class whose `deposit` requires an extra non-default `note` argument does not structurally satisfy the `PheromoneField` `Protocol`, because a caller holding the narrow `PheromoneField` type could never supply it. | `Incompatible types in assignment (expression has type "_BrokenPheromoneField", variable has type "PheromoneField")` |
 | `bad_agent_id_construction.py` | ISC-31 | `Agent(...)` rejects a bare `uuid4()` return value; only an `AgentId`-wrapped `UUID` type-checks, even though both are `UUID` at runtime. | `Argument 1 to "Agent" has incompatible type "UUID"; expected "AgentId"` |
@@ -69,12 +68,12 @@ and `bad_agent_id_construction.py`'s with
 
 ## Running it
 
+From the project root, use the environment prepared in the
+[testing guide](../../../testing_guide.md), including the declared SDK.
+
 ```bash
-uv run --locked --python 3.14 --extra dev python -m pytest tests/test_mypy_oracle.py -v
+.venv/bin/python -I -m pytest tests/test_mypy_oracle.py -v
 ```
 
-Each fixture spawns its own `mypy --strict` subprocess (one per
-parametrized test id), plus one run against the whole `src/` tree — this
-is the slowest file per-test in the suite by subprocess-spawn overhead, but
-each individual `mypy` invocation completes in well under a second on a
-single small file.
+Each parametrized fixture test starts a mypy subprocess. The source-tree
+test checks `src/` separately. Each subprocess has a 120-second timeout.
