@@ -47,8 +47,42 @@ uv sync --locked --no-dev --python 3.14
 mkdir -p projects/working
 ln -s "$formal_checkout" "projects/working/$(basename "$formal_checkout")"
 formal_project="working/$(basename "$formal_checkout")"
+```
 
-PYTHONPATH="$PWD" uv run --no-sync python "$formal_checkout/scripts/00_setup_environment.py"
+The manuscript also contains two inline Mermaid diagrams. From the pinned
+Template checkout, use Node.js and npm to install the lockfile's Mermaid CLI
+and Puppeteer. For an offline run, prepare npm's package cache and the
+matching Puppeteer `chrome-headless-shell` under `~/.cache/puppeteer/` before
+disconnecting. The browser can be provisioned with
+`npx --no-install puppeteer browsers install chrome-headless-shell`
+after a connected `npm ci`. With both caches prepared:
+
+```sh
+PUPPETEER_SKIP_DOWNLOAD=true npm ci --offline
+export PATH="$PWD/node_modules/.bin:$PATH"
+```
+
+From the pinned Template checkout, run the
+[manuscript preflight](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/rendering/preflight.py#L36-L56)
+against the standalone project's actual source directory:
+
+```sh
+uv run --no-sync python - "$formal_checkout/docs/manuscript" <<'PYTHON'
+from pathlib import Path
+import sys
+
+from infrastructure.rendering.preflight import run_manuscript_preflight
+
+ok, message = run_manuscript_preflight(Path(sys.argv[1]))
+if not ok:
+    print(message, file=sys.stderr)
+    raise SystemExit(1)
+PYTHON
+```
+
+After the preflight succeeds, render and validate:
+
+```sh
 uv run --no-sync python scripts/pipeline/stage_03_render.py --project "$formal_project"
 uv run --no-sync python scripts/pipeline/stage_04_validate.py --project "$formal_project"
 ```
@@ -64,10 +98,13 @@ to `projects/` in the two stage commands. For example, use
 `projects/templates/template_formal/`. The linked standalone example above
 uses `working/<checkout-directory>`.
 
-From the project root, the expected editions are
-`output/pdf/template_formal_combined.pdf`, `output/web/index.html`, and
-`output/slides/*_slides.pdf` for the section decks. Stage 04 checks the
-enabled editions, Markdown, figure registry, and evidence registry.
+From the project root, the combined PDF is
+`output/pdf/<selector-basename>_combined.pdf`, where the basename is the
+last component of `--project`. For example, `working/template_formal` writes
+`output/pdf/template_formal_combined.pdf`. The other editions are
+`output/web/index.html` and the section decks in `output/slides/*_slides.pdf`.
+Stage 04 checks the enabled editions, Markdown, figure registry, and
+evidence registry.
 After Stage 04 exits zero, check that
 `output/reports/validation_report.json` has `summary.all_passed: true` and
 that `output/reports/rendered_provenance.json` was generated for the render.
