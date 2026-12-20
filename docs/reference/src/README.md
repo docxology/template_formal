@@ -13,10 +13,13 @@ agent, and colony subpackages — is documented in
 
 ## Why src-layout
 
-`pyproject.toml`'s `[build-system]` is `setuptools.build_meta`, and
-`pyproject.toml` is what installs `template_formal` — src-layout keeps the
-package import path (`import template_formal`) decoupled from the repo's
-current working directory, so `uv run pytest` and `mypy --strict` resolve the
-same package whether invoked from the project root or the monorepo root (see
-`tests/conftest.py`'s explicit `sys.path` wiring for the three roots this
-needs: repo root, project root, and `src/`).
+The [project configuration](../../../pyproject.toml) uses
+`setuptools.build_meta` to install `template_formal` from `src/`.
+[Pytest setup](../../../tests/conftest.py) first verifies that the selected
+environment provides the declared Template SDK version, excluding the
+project's source paths during that SDK import. It restores the original
+search path and adds the project root and the project's `src/` directory
+if absent. The [mypy fixture runner](../../../tests/test_mypy_oracle.py)
+sets its subprocess working directory to the project root and `MYPYPATH`
+to the project's `src/` directory. See the [testing guide](../../testing_guide.md)
+for the standalone SDK and test prerequisites.

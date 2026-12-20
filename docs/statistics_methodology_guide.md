@@ -20,6 +20,27 @@ against expectations computed independently of the function under test.
 `wilson_score_interval` is the load-bearing one: every experiment below
 reports a rate *and* its Wilson 95% interval, never a bare point estimate.
 
+## Publication figure fixture
+
+The [publication analysis](../src/template_formal/colony/analysis.py) writes
+the [40-trial summary](../output/data/colony_statistics_sweep_summary.json)
+for the convergence-tick figure. The [sweep driver](../src/template_formal/colony/demo.py)
+uses `seed_base + trial_index`, giving seeds 9000–9039 for eight agents
+observed over 30 ticks in each trial. The optional sensed-concentration cap
+is unset for this fixture.
+
+The [trial evaluator](../src/template_formal/colony/experiment.py) records
+the first zero-based tick at which every agent picks the same location and
+continues to pick that location through the final tick. A `0` or `1` means
+agreement started on the first or second observed tick. A `null` means the
+trial did not reach sustained agreement within the observation window.
+The retained summary records 37 successes in 40 trials, a rate of 0.925 and
+a 95% Wilson interval of approximately [0.80136, 0.97416]. The manuscript
+uses the [separate 150-trial test](../tests/colony/test_colony_convergence_statistics.py)
+for its quantitative claim. The [retained inventory](../output/reports/artifact_manifest.json)
+records the summary's digest. The inventory and summary leave the original
+generating run and its source revision unverified.
+
 ## The pre-registered-hypothesis discipline
 
 `tests/colony/test_colony_experiments_extended.py` runs eleven real, seeded
