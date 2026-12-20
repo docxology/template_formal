@@ -28,7 +28,10 @@ theorem's own `#print axioms` line, re-confirmed by `lake build`):
 | `closed_is_terminal` | No `Step` relation has `closed` as its source — the direct counterpart of "no outgoing edges from `ClosedSession`" in `protocol/session.py`. |
 | `step_to_closed_cases` | Every transition *into* `closed` comes from `idle`, `established`, or `handshaking` — never anything else (a universally-quantified, falsifiable claim: a hypothetical sixth constructor targeting `closed` from elsewhere would make it false). |
 | `session_token_use_succeeds` | Non-vacuity witness: a fresh `SessionToken` can be constructed and used once. |
-| `cannot_reuse_consumed_token` | The affine-discipline counterpart to `SessionConsumedError`: no well-typed proof term can license consuming an already-`use`d token's result again. |
+| `cannot_reuse_consumed_token` | The result of `SessionToken.use` has `used = true`, so applying `use` again to that result requires a false precondition. |
+
+The Lean model concerns the returned state flag. The original token value
+remains available, and the model imposes no uniqueness or affine typing on it.
 
 ### TLA+ — [`formal/tla/AntProtocol.tla`](../formal/tla/AntProtocol.tla) and [`AntProtocolFaulty.tla`](../formal/tla/AntProtocolFaulty.tla)
 
@@ -97,12 +100,16 @@ overrides the binary).
 
 ## Running the checks
 
+Run the following command from the Template monorepo root for its in-tree
+exemplar:
+
 ```bash
 uv run bash projects/templates/template_formal/scripts/check_formal_specs.sh
 ```
 
-From the standalone repository, use `scripts/check_formal_specs.sh` with
-`FORMAL_PYTHON_BIN` set to the prepared Python environment if needed.
+From the standalone Formal repository root, run
+`scripts/check_formal_specs.sh`. If needed, set `FORMAL_PYTHON_BIN` to the
+Python executable in the prepared local environment.
 The launcher uses the required SDK and a prepared Lean toolchain and Java
 runtime. It checks the expected TLC JAR identity before running the models.
 Use the existing local JAR cache or an explicitly supplied provider. Tool

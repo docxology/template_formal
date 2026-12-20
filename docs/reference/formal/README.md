@@ -29,7 +29,7 @@ side-spec belongs only here, at the project root, wired to
 
 ```
 formal/
-├── lean/   # Lean 4: single-peer protocol + affine-token model, kernel-checked
+├── lean/   # Lean 4: single-peer protocol + token-state model, kernel-checked
 └── tla/    # TLA+: single-peer (ideal) + two-peer (fault-injected) models, TLC-checked
 ```
 
@@ -48,7 +48,7 @@ state space* of both the ideal model and a second, genuinely harder model —
 a two-peer protocol with an explicit, fault-injectable message channel
 (`AntProtocolFaulty.tla`) mirroring `network/bus.py`'s drop/duplicate/corrupt
 fault modes. Lean has no counterpart to that fault-injected model; TLA+ has
-no counterpart to Lean's affine-token reuse proof. Each formalism checks what
+no counterpart to Lean's proof about the returned token's state flag. Each formalism checks what
 it is actually good at.
 
 ## Running the checks
