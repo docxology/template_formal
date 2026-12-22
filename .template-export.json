@@ -34,7 +34,7 @@
     "docs/manuscript/99_references.md": "5abaacd9073c47791020625fc753aced1cb9674a446d0745b39cd12b0755373a",
     "docs/manuscript/AGENTS.md": "69d4ea9b49ecb2627b5facaab33c3d2f4a0094c0c1a306cb2097cdf6da31e02c",
     "docs/manuscript/README.md": "58d936a096490f073eeaccd82520b14ab998040c704b3d68fd0b3cd957cdf692",
-    "docs/manuscript/config.yaml": "dfe1c524d23b0443e6ec7f6cae824a12365db40bce4ed7313c8b868029fce1cd",
+    "docs/manuscript/config.yaml": "85e5947af20ec7985cd9f4414490e183c76dc554b9a006ffdde3cb967df07755",
     "docs/manuscript/config.yaml.example": "64aba19093a9986247bc9781b8203787e5bd5419c0d14bed94746968a43a255e",
     "docs/manuscript/figures/AGENTS.md": "37f2bf951c28e5ee91da2b776dae953c4c67462c7b2534907dee6d3230ae018c",
     "docs/manuscript/figures/README.md": "4f9a5a03d64597a974c542d26e9e1e82ad317545f0273836aebb11b982d5ff02",
@@ -64,7 +64,7 @@
     "formal/tla/AntProtocolFaultyNegControl.cfg": "74d81afa9298e97912737a0d9b61b99513054864655018769c6c7d25b35fac4d",
     "formal/tla/AntProtocolFaultyNegControl.tla": "0ccff5f04be7878370f663e495b11d61e7dddc4c6d547108725cfd720887e41b",
     "formal/tla/README.md": "358133da3624cd22490d6982afc1c105ea40a0def38ebf1600de5c0d2e3131c1",
-    "pyproject.toml": "545e1001db349c9744af7e9750f417aa18618b89a5d630b2ddeb1041e6764381",
+    "pyproject.toml": "956e2ac9e26333ec74c5e529f827f8a3c0a4358ae3dd99e25484e70867669ee5",
     "scripts/00_setup_environment.py": "b674f7a1bdc41ace8bf96632b9a3b4d059093343ae4a42515d37a3acc7287e5a",
     "scripts/02_run_analysis.py": "f08b5bc3dadd509bf6e3fa77247c3595ee992b4862b8546f07b965bb64a1d430",
     "scripts/AGENTS.md": "0aef1cfdd24a8f72d17d1475d443962a04faf18bf73e39f6952f7754c89991eb",
@@ -183,11 +183,11 @@
     "tests/test_tool_source_contract.py": "73dda9182709bff4ffb0d5de925b31309de03e971a33e336096d567a30fe7235",
     "tests/test_types_ids.py": "f8872881724c423e2f895a3776045ab3a59e206f801c08061ab40103a32e811c",
     "tests/test_types_result.py": "b4f17d59f494a649020e603ff2b87d4f660bcd493526ea09f57866c0d31e07b4",
-    "uv.lock": "abd8c5d2524025af3fb0e5fa920c315bebe69a98e02ed9f5739267d5e0f6d5f2"
+    "uv.lock": "7a94bb597b82d0ad74d44e02e6ea03a354d4bf10f23d7a68c6edf806f8147c57"
   },
-  "infrastructure_version": "5.2.0",
+  "infrastructure_version": "5.3.0",
   "resource_dependencies": [],
   "schema_version": 2,
-  "source_commit": "5f6566160ed5787b91a20fab984d31ce1366a8ee",
+  "source_commit": "3dd13aa7c31f50c23f5b01c6db6ea01d03c2eb16",
   "source_project": "templates/template_formal"
 }

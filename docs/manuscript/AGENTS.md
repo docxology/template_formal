@@ -5,8 +5,8 @@ permanent exemplar's `manuscript/` carries one (`template_active_inference`,
 `template_code_project`, `template_textbook`, …) — `template_formal`'s was a
 real, tracked gap, not an intentional omission; this file closes it.
 
-Repository-wide manuscript rules: [Template manuscript semantics](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/manuscript-semantics.md).
-Project layer contract: [repository agent guide](../../AGENTS.md).
+Repository-wide manuscript rules: [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md).
+Project-level layer contract: [`../AGENTS.md`](../AGENTS.md).
 
 ## What makes this manuscript different from most siblings
 
@@ -44,19 +44,17 @@ Project layer contract: [repository agent guide](../../AGENTS.md).
 2. **`99_references.md` describes the bibliography wiring; it does not hold
    the entries.** Add/edit citations in `references.bib`, not in
    `99_references.md`'s prose.
-3. **Figure additions.** The [analysis entry point](../../scripts/02_run_analysis.py)
-   generates the two results figures (`demo-convergence` and
-   `convergence-tick-distribution`) and stages architecture diagrams in
-   `output/figures/`. The title-page
-   [cover generator](../../scripts/zz_generate_cover_art.py) is separate. A new
+3. **Figure additions.** Only two figures exist
+   (`{#fig:demo-convergence}`, `{#fig:convergence-tick-distribution}`), both
+   written to `../output/figures/` during `scripts/02_run_analysis.py`. A new
    figure needs: a generator in `src/template_formal/colony/visualization.py`,
    a call site in `src/template_formal/colony/analysis.py`
    (`run_publication_analysis`, which is what the script invokes), a Pandoc image line with a
    `{#fig:label}` anchor in `05_results_discussion.md`, and a row added to
    `README.md`'s file inventory table here.
 4. **`config.yaml` vs `config.yaml.example`.** `config.yaml` is the real,
-   committed paper metadata for this exemplar, including
-   render formats and the recorded publication identifiers. `.example` is the
+   committed metadata for this exemplar (title, ORCID, DOI placeholders — all
+   intentionally blank until a real Zenodo deposit exists). `.example` is the
    fill-in-the-blank copy for someone forking this template; keep both in
    sync structurally (same keys) when you add a new `config.yaml` field —
    diff them (`diff config.yaml config.yaml.example`) before committing either.
@@ -65,15 +63,28 @@ Project layer contract: [repository agent guide](../../AGENTS.md).
    rendering; a missing font is a prerequisite failure. Preserve the Unicode
    code and math glyphs when repairing environment-specific font lookup.
 
-## Render and validate
+## Render / validate loop
 
-Use the [pinned rendering workflow](../rendering.md) to generate the analysis
-inputs, run Stage 03 for the enabled formats, and run Stage 04 for validation
-and provenance.
+```bash
+# 1. Regenerate figures + data (writes ../output/figures, ../output/data)
+uv run python projects/templates/template_formal/scripts/02_run_analysis.py
+
+# 2. Validate markdown before spending a full PDF compile
+uv run python -m infrastructure.validation.cli markdown projects/templates/template_formal/manuscript/
+
+# 3. Render (from repo root)
+uv run python scripts/pipeline/stage_03_render.py --project templates/template_formal
+
+# 4. Validate the rendered PDF
+uv run python -m infrastructure.validation.cli pdf output/templates/template_formal/pdf/template_formal_combined.pdf
+```
+
+Or run stages 2-4 together via the core pipeline:
+`uv run python scripts/runner/execute_pipeline.py --project templates/template_formal --mode core`.
 
 ## See also
 
 - [`README.md`](README.md) — file inventory and human quick-reference
-- [Repository agent guide](../../AGENTS.md) — project layer contract (`src/` vs `scripts/` vs `formal/`)
-- [Formal model inventory](../reference/formal/README.md) — the side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" and §"Formal side-spec expansion" report on
-- [Template manuscript semantics](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics
+- [`../AGENTS.md`](../AGENTS.md) — project layer contract (`src/` vs `scripts/` vs `formal/`)
+- [`../formal/README.md`](../formal/README.md) — the side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" and §"Formal side-spec expansion" report on
+- [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics

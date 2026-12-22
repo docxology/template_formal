@@ -6,8 +6,6 @@ import json
 import re
 from pathlib import Path
 
-from infrastructure.core.project_paths import resolve_source_manuscript_dir
-
 from template_formal.colony.analysis import (
     SWEEP_NUM_TRIALS,
     describe_demo_figure,
@@ -38,7 +36,7 @@ def test_publication_analysis_writes_complete_real_artifact_set(tmp_path: Path) 
         artifacts.sweep_figure.name,
     }
     references: set[str] = set()
-    for path in resolve_source_manuscript_dir(PROJECT_ROOT).glob("*.md"):
+    for path in (PROJECT_ROOT / "manuscript").glob("*.md"):
         if path.name in {"AGENTS.md", "README.md"}:
             continue
         references.update(re.findall(r"\{#(fig:[A-Za-z0-9_:-]+)\}", path.read_text(encoding="utf-8")))

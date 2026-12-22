@@ -1,9 +1,10 @@
 # References {#sec:references}
 
-All formats read `docs/manuscript/references.bib`. The combined PDF uses
-Pandoc with `--natbib` and resolves the citations through LaTeX and BibTeX.
-The combined HTML uses Pandoc's `--citeproc`, as do the section slides
-when resolving their in-text citations.
+Bibliography lives in [`manuscript/references.bib`](references.bib) and is read by Pandoc during PDF render. The build pipeline invokes Pandoc with `--natbib`, so every `[@key]` citation in the manuscript is rewritten to the appropriate `\cite{}`/`\citep{}`/`\citet{}` LaTeX command and resolved against the bib file.
 
-Follow the [pinned rendering guide](https://github.com/docxology/template_formal/blob/main/docs/rendering.md#run-the-pinned-renderer)
-to build and validate the editions.
+To validate that `references.bib` is syntactically clean and contains the required fields per entry type:
+
+```bash
+uv run python -m infrastructure.reference.citation.cli validate \
+    projects/templates/template_formal/manuscript/references.bib --strict
+```

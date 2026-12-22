@@ -10,8 +10,6 @@ Decision memory and verifier hardening follow
 use nearby `WHY:` comments only for surprising local choices, keep volatile
 counts generated, and add negative controls for verifier-like gates.
 
-See the [API guidance](docs/api/AGENTS.md) when changing interfaces or their documentation.
-
 ## Layer contract
 
 | Surface | Rule |
@@ -221,4 +219,4 @@ See [README.md](README.md) for the project overview and quick start.
 
 - [Root AGENTS.md](https://github.com/docxology/template/blob/main/projects/AGENTS.md) - Template documentation
 - [`../../AGENTS.md`](https://github.com/docxology/template/blob/main/projects/AGENTS.md#permanent-canonical-exemplars) — public exemplar roster
-- [`manuscript/references.bib`](docs/manuscript/references.bib) — full bibliography
+- [`manuscript/references.bib`](manuscript/references.bib) — full bibliography
