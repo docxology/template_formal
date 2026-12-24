@@ -782,3 +782,29 @@ Coverage (round 20, cumulative): 123/123 ISC groups passed, 123/123 artifact-bac
   [exact-source process probe](https://github.com/docxology/template/actions/runs/43183310236);
   the complete Linux release profile above covers the same unchanged consumers.
   This narrow criterion does not establish full SDK or release acceptance.
+
+
+## Audit remediation criteria (2026-12-23)
+
+- [x] **ISC-131**: `create_schema()` must leave caller-owned transaction
+  boundaries intact: it must not call `commit()` while a transaction is
+  active, so an explicit rollback discards rows written during that
+  transaction. Standalone schema creation with no active transaction must
+  still produce a usable table.
+- [x] **ISC-132**: After `EstablishedSession.close()` has consumed the
+  session, `EstablishedSession.send()` and `EstablishedSession.receive()`
+  must raise `SessionConsumedError` (runtime discipline, not a compiler
+  guarantee). An open `EstablishedSession` keeps its existing send/receive
+  behavior.
+- [x] **ISC-133**: `ColonyTrialConfig.__post_init__` must reject non-finite
+  values for `deposit_amount`, `sensing_noise_std`, `preference_variance`,
+  `sensed_concentration_cap`, and both `preference_mean_range` bounds, as
+  well as out-of-range values (`deposit_amount < 0.0`,
+  `sensing_noise_std < 0.0`, `preference_variance <= 0.0`,
+  `sensed_concentration_cap <= 0.0`, unordered `preference_mean_range`), at
+  construction time with `ValueError`. Valid boundary values must still
+  construct.
+- [x] **ISC-134**: `QueryBuilder.get_one()` must distinguish a unique match
+  (`Ok(row)`), no match (`Err(StorageError(kind="not_found", ...))`), and
+  multiple matches (`Err(StorageError(kind="ambiguous", ...))`) rather than
+  returning the first matching row.

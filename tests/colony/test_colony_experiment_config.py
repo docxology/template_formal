@@ -12,6 +12,8 @@ asserting the raise, not by inspecting a type annotation.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from template_formal.colony.experiment import ColonyTrialConfig
@@ -139,3 +141,47 @@ def test_dynamic_trial_inputs_reject_ambiguous_types(field: str, value: object, 
 def test_dynamic_trial_inputs_normalize_to_the_same_typed_configuration() -> None:
     values = {**_BASE_KWARGS, "locations": ["north", "south"], "preference_mean_range": [8, 12]}
     assert ColonyTrialConfig.from_mapping(seed=17, values=values) == _make(seed=17)
+
+
+# --------------------------------------------------------------------------
+# ISC-133: non-finite and out-of-range numeric config values fail at
+# construction, before any trial can feed them into SQLite or math.
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "field,value,diagnostic",
+    [
+        ("deposit_amount", -1.0, "deposit_amount must be >= 0.0"),
+        ("deposit_amount", math.nan, "deposit_amount must be finite"),
+        ("deposit_amount", math.inf, "deposit_amount must be finite"),
+        ("sensing_noise_std", math.nan, "sensing_noise_std must be finite"),
+        ("sensing_noise_std", math.inf, "sensing_noise_std must be finite"),
+        ("preference_variance", math.nan, "preference_variance must be finite"),
+        ("preference_variance", math.inf, "preference_variance must be finite"),
+        ("sensed_concentration_cap", math.nan, "sensed_concentration_cap must be finite"),
+        ("sensed_concentration_cap", math.inf, "sensed_concentration_cap must be finite"),
+        ("sensed_concentration_cap", 0.0, "sensed_concentration_cap must be > 0.0 when set"),
+        ("preference_mean_range", (math.nan, 12.0), "preference_mean_range bounds must be finite"),
+        ("preference_mean_range", (8.0, math.inf), "preference_mean_range bounds must be finite"),
+        ("preference_mean_range", (12.0, 8.0), "preference_mean_range must be ordered low <= high"),
+    ],
+)
+def test_invalid_numeric_config_values_raise_at_construction(
+    field: str, value: object, diagnostic: str
+) -> None:
+    with pytest.raises(ValueError, match=diagnostic):
+        _make(**{field: value})
+
+
+def test_valid_numeric_config_boundaries_still_construct() -> None:
+    config = _make(
+        deposit_amount=0.0,
+        sensing_noise_std=0.0,
+        preference_mean_range=(8.0, 8.0),
+        sensed_concentration_cap=1.0,
+    )
+    assert config.deposit_amount == 0.0
+    assert config.sensing_noise_std == 0.0
+    assert config.preference_mean_range == (8.0, 8.0)
+    assert config.sensed_concentration_cap == 1.0

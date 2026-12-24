@@ -56,10 +56,11 @@ built through its own constructor. The `column`/`values` keys `select_by`/
 `self.table.column_names()` before either method builds a SQL string.
 
 **The query builder returns `Result`, never raises, for expected failure
-modes.** A missing row (`get_one`), an unknown column (`select_by`,
+modes.** A missing row (`get_one`), an ambiguous multi-row lookup
+(`get_one` with more than one match), an unknown column (`select_by`,
 `insert`), or a constraint violation (`insert` against a `NOT NULL`/unique
 column) all come back as `Err(StorageError(kind=..., message=...))`
-(ISC-10) — `sqlite3.Error`/`sqlite3.IntegrityError` are still caught
+(ISC-10, ISC-134) — `sqlite3.Error`/`sqlite3.IntegrityError` are still caught
 explicitly at runtime; this is a *design* choice about which failures are
 "expected" rather than a claim that mypy proves SQLite cannot raise.
 
@@ -111,7 +112,7 @@ closure, rollback and reopened committed state; they do not simulate power loss.
 | Test file | Covers |
 | --- | --- |
 | `tests/storage/test_storage_schema.py` | DDL fragment rendering, idempotent `CREATE TABLE IF NOT EXISTS` against a real file, and the SQL-identifier guard rejecting injection-shaped names for both `Column` and `TableSchema` (ISC-8, ISC-9, ISC-70). |
-| `tests/storage/test_storage_db.py` | Real on-disk file creation, a full insert/select/get_one round trip through `QueryBuilder`, `Err` for a missing row / unknown column / constraint violation, the runtime isolation-level guard, and the `open_fast_test_database` `:memory:` escape hatch (ISC-9, ISC-10, ISC-15, ISC-66). |
+| `tests/storage/test_storage_db.py` | Real on-disk file creation, a full insert/select/get_one round trip through `QueryBuilder`, `Err` for a missing row / ambiguous lookup / unknown column / constraint violation, the runtime isolation-level guard, and the `open_fast_test_database` `:memory:` escape hatch (ISC-9, ISC-10, ISC-15, ISC-66, ISC-134). |
 | `tests/storage/test_storage_transaction.py` | A real rollback proven via `SELECT` against pre/post row counts on a `tmp_path` file, consumed-handle reuse raising on `commit()`→`commit()`, `commit()`→`rollback()`, and `rollback()`→`commit()`, `frozen`+`__slots__` enforcement, and all three isolation levels (ISC-11..15). |
 
 The isolation-level negative control —

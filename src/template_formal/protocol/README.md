@@ -53,7 +53,9 @@ method (`IdleSession.open`/`accept_hello`, `HandshakingSession.complete`,
 flag and raises `SessionConsumedError` on a second call (ISC-19), pairing
 the static proof with a dynamic guard — the same pattern
 `storage/transaction.py`'s `TransactionHandle` uses independently, not by
-sharing a base class.
+sharing a base class. After `EstablishedSession.close()` consumes the
+session, `send()` and `receive()` also raise `SessionConsumedError` rather
+than accepting data frames on a closed session (ISC-132).
 
 **Expected protocol/wire failures return `Result.Err`; only affine reuse
 raises.** A wrong message kind, a reply from an unexpected sender, or a
@@ -78,7 +80,7 @@ receiver a genuine (not merely typed) way to detect the mutation.
 
 | Test file | Covers |
 | --- | --- |
-| `tests/protocol/test_session.py` | Every phase transition's happy path and its `Result.Err` fault path (wrong kind, wrong sender), `SessionConsumedError` on double-transition for `IdleSession.open`/`accept_hello`, `HandshakingSession.complete`, and `EstablishedSession.close`, and the full `encode_wire_message`/`decode_wire_message` round trip plus six distinct malformed-frame cases (truncated, checksum-corrupted, empty, bad magic, unknown kind code, payload-length mismatch) — ISC-16, ISC-17, ISC-19, ISC-26. |
+| `tests/protocol/test_session.py` | Every phase transition's happy path and its `Result.Err` fault path (wrong kind, wrong sender), `SessionConsumedError` on double-transition for `IdleSession.open`/`accept_hello`, `HandshakingSession.complete`, and `EstablishedSession.close`, post-close `send`/`receive` rejection, and the full `encode_wire_message`/`decode_wire_message` round trip plus six distinct malformed-frame cases (truncated, checksum-corrupted, empty, bad magic, unknown kind code, payload-length mismatch) — ISC-16, ISC-17, ISC-19, ISC-26, ISC-132. |
 
 Two ISCs for this package are proven **outside** `tests/protocol/`:
 
