@@ -45,6 +45,7 @@ one ``tmp_path`` without agent-file name collisions across seeds.
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from pathlib import Path
@@ -189,12 +190,27 @@ class ColonyTrialConfig:
         """
         if not (0.0 <= self.decay <= 1.0):
             raise ValueError(f"decay must be a fraction within [0.0, 1.0], got {self.decay}")
+        if not math.isfinite(self.sensing_noise_std):
+            raise ValueError(f"sensing_noise_std must be finite, got {self.sensing_noise_std}")
         if self.sensing_noise_std < 0.0:
             raise ValueError(f"sensing_noise_std must be non-negative, got {self.sensing_noise_std}")
+        if not math.isfinite(self.preference_variance):
+            raise ValueError(f"preference_variance must be finite, got {self.preference_variance}")
         if self.preference_variance <= 0.0:
             raise ValueError(f"preference_variance must be > 0.0 (matches BeliefState), got {self.preference_variance}")
+        if self.sensed_concentration_cap is not None and not math.isfinite(self.sensed_concentration_cap):
+            raise ValueError(f"sensed_concentration_cap must be finite, got {self.sensed_concentration_cap}")
         if self.sensed_concentration_cap is not None and self.sensed_concentration_cap <= 0.0:
             raise ValueError(f"sensed_concentration_cap must be > 0.0 when set, got {self.sensed_concentration_cap}")
+        if not math.isfinite(self.deposit_amount):
+            raise ValueError(f"deposit_amount must be finite, got {self.deposit_amount}")
+        if self.deposit_amount < 0.0:
+            raise ValueError(f"deposit_amount must be >= 0.0, got {self.deposit_amount}")
+        low, high = self.preference_mean_range
+        if not (math.isfinite(low) and math.isfinite(high)):
+            raise ValueError(f"preference_mean_range bounds must be finite, got {self.preference_mean_range}")
+        if low > high:
+            raise ValueError(f"preference_mean_range must be ordered low <= high, got {self.preference_mean_range}")
 
 
 @dataclass(frozen=True, slots=True)

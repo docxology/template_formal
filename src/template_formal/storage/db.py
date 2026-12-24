@@ -70,7 +70,7 @@ class StorageError:
             ``sqlite3.Error`` message), for logging/debugging only.
     """
 
-    kind: Literal["not_found", "constraint_violation", "connection_error"]
+    kind: Literal["not_found", "ambiguous", "constraint_violation", "connection_error"]
     message: str
 
 
@@ -156,9 +156,13 @@ def open_fast_test_database() -> Database:
 
 
 def create_schema(database: Database, table: TableSchema) -> None:
-    """Create ``table`` in ``database`` from its typed DDL (idempotent)."""
+    """Create ``table`` in ``database`` from its typed DDL (idempotent).
+
+    Does not commit: the connection runs in manual-transaction mode, so a
+    caller-owned transaction keeps its boundary intact, while standalone DDL
+    execution still autocommits when no transaction is active.
+    """
     database.connection.execute(table.to_ddl())
-    database.connection.commit()
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,12 +213,23 @@ class QueryBuilder(Generic[RowT]):
         return Ok(rows)
 
     def get_one(self, column: str, value: object) -> Result[RowT, StorageError]:
-        """Return the single row where ``column == value``, or ``Err(not_found)``."""
+        """Return the unique row where ``column == value``.
+
+        Returns ``Err(StorageError(kind="ambiguous", ...))`` when more than
+        one row matches instead of silently selecting the first row.
+        """
         found = self.select_by(column, value)
         match found:
             case Ok(value=rows):
                 if not rows:
                     return Err(StorageError(kind="not_found", message=f"no row with {column}={value!r}"))
+                if len(rows) > 1:
+                    return Err(
+                        StorageError(
+                            kind="ambiguous",
+                            message=f"multiple rows match {column}={value!r} on table {self.table.name!r}",
+                        )
+                    )
                 return Ok(rows[0])
             case Err(error=error):
                 return Err(error)

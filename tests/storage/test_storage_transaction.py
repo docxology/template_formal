@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 
 import pytest
 
@@ -22,6 +23,43 @@ def _count_rows(connection: sqlite3.Connection) -> int:
     cursor = connection.execute("SELECT COUNT(*) FROM observations")
     (count,) = cursor.fetchone()
     return int(count)
+
+
+def test_create_schema_does_not_commit_an_active_transaction(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """ISC-131: schema creation inside a transaction must not defeat rollback."""
+    database = _fresh_observations_db(tmp_path)
+    builder = QueryBuilder(
+        database=database,
+        table=OBSERVATIONS_TABLE,
+        row_factory=lambda row: (row["id"], row["key"], row["value"]),
+    )
+
+    txn = begin_transaction(database)
+    assert isinstance(builder.insert({"key": "should-vanish", "value": 1.0}), Ok)
+    create_schema(database, OBSERVATIONS_TABLE)
+    rollback_result = txn.rollback()
+
+    assert isinstance(rollback_result, Ok)
+    assert _count_rows(database.connection) == 0
+    database.connection.close()
+
+
+def test_standalone_create_schema_still_creates_a_usable_table(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """ISC-131: schema creation without an active transaction remains usable."""
+    db_path = tmp_path / "agent.sqlite3"
+    database = open_database(db_path, isolation_level="deferred")
+    create_schema(database, OBSERVATIONS_TABLE)
+    builder = QueryBuilder(
+        database=database,
+        table=OBSERVATIONS_TABLE,
+        row_factory=lambda row: (row["id"], row["key"], row["value"]),
+    )
+    assert isinstance(builder.insert({"key": "standalone", "value": 1.0}), Ok)
+    database.connection.close()
+
+    with closing(sqlite3.connect(str(db_path))) as reopened:
+        rows = reopened.execute("SELECT key, value FROM observations").fetchall()
+    assert rows == [("standalone", 1.0)]
 
 
 def test_rollback_leaves_a_real_sqlite_file_in_its_pre_transaction_state(tmp_path) -> None:  # type: ignore[no-untyped-def]

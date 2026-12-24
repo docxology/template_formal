@@ -227,11 +227,23 @@ class EstablishedSession(SessionEndpoint[Established]):
     _consumed: bool = field(default=False, init=False)
 
     def send(self, payload: bytes) -> WireMessage:
-        """Build a ``data`` :class:`WireMessage` addressed to this session's peer."""
+        """Build a ``data`` :class:`WireMessage` addressed to this session's peer.
+
+        Raises:
+            SessionConsumedError: If ``close()`` already consumed this session.
+        """
+        if self._consumed:
+            raise SessionConsumedError("EstablishedSession.send() called after the session was consumed")
         return WireMessage(msg_id=new_message_id(), sender=self.local_id, kind="data", payload=payload)
 
     def receive(self, message: WireMessage) -> Result[bytes, ProtocolViolation]:
-        """Validate and unwrap an inbound ``data`` frame's payload."""
+        """Validate and unwrap an inbound ``data`` frame's payload.
+
+        Raises:
+            SessionConsumedError: If ``close()`` already consumed this session.
+        """
+        if self._consumed:
+            raise SessionConsumedError("EstablishedSession.receive() called after the session was consumed")
         if message.kind != "data":
             return Err(ProtocolViolation(f"expected 'data', got {message.kind!r}"))
         if message.sender != self.peer_id:

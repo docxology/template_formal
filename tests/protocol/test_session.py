@@ -190,6 +190,27 @@ def test_established_close_twice_on_same_instance_raises_session_consumed_error(
         established.close()
 
 
+def test_established_send_after_close_raises_session_consumed_error() -> None:
+    """ISC-132: post-close send is blocked by the runtime affine discipline."""
+    established = EstablishedSession(local_id=new_agent_id(), peer_id=new_agent_id())
+    established.close()
+
+    with pytest.raises(SessionConsumedError):
+        established.send(b"after-close")
+
+
+def test_established_receive_after_close_raises_session_consumed_error() -> None:
+    """ISC-132: post-close receive is blocked by the runtime affine discipline."""
+    local_id = new_agent_id()
+    peer_id = new_agent_id()
+    established = EstablishedSession(local_id=local_id, peer_id=peer_id)
+    established.close()
+    incoming = WireMessage(msg_id=new_message_id(), sender=peer_id, kind="data", payload=b"after-close")
+
+    with pytest.raises(SessionConsumedError):
+        established.receive(incoming)
+
+
 def test_wire_message_round_trips_through_real_bytes() -> None:
     message = WireMessage(msg_id=new_message_id(), sender=new_agent_id(), kind="data", payload=b"tick-42")
 

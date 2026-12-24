@@ -114,6 +114,20 @@ def test_get_one_missing_row_returns_err_not_found(tmp_path) -> None:  # type: i
     database.connection.close()
 
 
+def test_get_one_ambiguous_rows_returns_err_ambiguous(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    database = _fresh_observations_db(tmp_path)
+    builder = QueryBuilder(database=database, table=OBSERVATIONS_TABLE, row_factory=_observation_from_sqlite_row)
+    assert isinstance(builder.insert({"key": "duplicate", "value": 1.0}), Ok)
+    assert isinstance(builder.insert({"key": "duplicate", "value": 2.0}), Ok)
+
+    result = builder.get_one("key", "duplicate")
+
+    assert isinstance(result, Err)
+    assert isinstance(result.error, StorageError)
+    assert result.error.kind == "ambiguous"
+    database.connection.close()
+
+
 def test_select_by_unknown_column_returns_err_without_touching_sqlite(tmp_path) -> None:  # type: ignore[no-untyped-def]
     database = _fresh_observations_db(tmp_path)
     builder = QueryBuilder(database=database, table=OBSERVATIONS_TABLE, row_factory=_observation_from_sqlite_row)
