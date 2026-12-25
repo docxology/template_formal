@@ -105,14 +105,15 @@ flowchart TB
 
 ## Installation/Setup
 
-Install the monorepo command environment from the **repository root** with
-`uv sync` (see root [`pyproject.toml`](https://github.com/docxology/template/blob/main/pyproject.toml)). For the complete
-isolated project development suite, prepare
-`uv sync --project projects/templates/template_formal --locked --extra dev --extra formal-tools`.
-The SDK dependency declared in `pyproject.toml` belongs to `formal-tools`; selecting `dev` alone does
-not prepare that integration dependency. Independent exported setup requires the
-explicit SDK wheel described in [STANDALONE.md](STANDALONE.md#intentional-non-standalone-dependencies).
-Native Lean/TLC checks retain the prerequisites in [formal/AGENTS.md](formal/AGENTS.md).
+Install the standalone environment from the **repository root** with
+`uv sync --locked --extra dev`. The optional platform SDK
+(`research-project-template`, providing `infrastructure`) is intentionally
+excluded from the standalone dependencies and lock because it is not on PyPI
+and its local path only resolves inside the template monorepo; see
+[STANDALONE.md](STANDALONE.md#intentional-non-standalone-dependencies) for the
+bundled monorepo workflow and how to install the SDK explicitly into a
+standalone environment. Native Lean/TLC checks retain the prerequisites in
+[formal/AGENTS.md](formal/AGENTS.md).
 
 ## Usage Examples
 
@@ -219,4 +220,4 @@ See [README.md](README.md) for the project overview and quick start.
 
 - [Root AGENTS.md](https://github.com/docxology/template/blob/main/projects/AGENTS.md) - Template documentation
 - [`../../AGENTS.md`](https://github.com/docxology/template/blob/main/projects/AGENTS.md#permanent-canonical-exemplars) — public exemplar roster
-- [`manuscript/references.bib`](manuscript/references.bib) — full bibliography
+- [`docs/manuscript/references.bib`](docs/manuscript/references.bib) — full bibliography

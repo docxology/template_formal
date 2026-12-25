@@ -11,6 +11,7 @@ from __future__ import annotations
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 
@@ -167,6 +168,30 @@ def test_open_database_rejects_invalid_isolation_level_at_runtime(tmp_path) -> N
     runtime backstop for a value that reached this function through an untyped boundary."""
     with pytest.raises(ValueError):
         open_database(tmp_path / "agent.sqlite3", isolation_level="bogus")  # type: ignore[arg-type]
+
+
+def test_open_database_rejects_memory_magic_filename() -> None:
+    with pytest.raises(ValueError, match="open_fast_test_database"):
+        open_database(Path(":memory:"))
+
+
+def test_open_database_still_persists_on_disk_rows_across_reopen(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    db_path = tmp_path / "durable.sqlite3"
+    first = open_database(db_path)
+    create_schema(first, OBSERVATIONS_TABLE)
+    builder = QueryBuilder(database=first, table=OBSERVATIONS_TABLE, row_factory=_observation_from_sqlite_row)
+    inserted = builder.insert({"key": "persisted", "value": 2.5})
+    assert isinstance(inserted, Ok)
+    first.connection.close()
+
+    reopened = open_database(db_path)
+    reopened_builder = QueryBuilder(
+        database=reopened, table=OBSERVATIONS_TABLE, row_factory=_observation_from_sqlite_row
+    )
+    rows = reopened_builder.select_all()
+    assert isinstance(rows, Ok)
+    assert len(rows.value) == 1
+    reopened.connection.close()
 
 
 def test_open_fast_test_database_is_a_real_sqlite_connection_but_not_durable() -> None:

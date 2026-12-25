@@ -116,12 +116,18 @@ def open_database(
 
     Raises:
         ValueError: If ``isolation_level`` is not one of the three
-            documented literals. Reachable only if a caller bypasses
+            documented literals, or if ``path`` is the SQLite ``:memory:``
+            magic filename. Reachable only if a caller bypasses
             mypy's static check (e.g. via ``# type: ignore`` or an
             untyped boundary) — this is the runtime half of ISC-15's
             paired static+dynamic proof.
         RuntimeError: If explicitly requested WAL is unavailable.
     """
+    if str(path) == ":memory:":
+        raise ValueError(
+            "open_database refuses ':memory:'; use open_fast_test_database() for the "
+            "test-only in-memory escape hatch (ISC-66, ISC-138)"
+        )
     if isolation_level not in _VALID_ISOLATION_LEVELS:
         raise ValueError(f"invalid isolation level: {isolation_level!r}")
     connection = sqlite3.connect(str(path), isolation_level=None)

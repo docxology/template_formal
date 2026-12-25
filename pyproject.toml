@@ -28,9 +28,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-formal-tools = [
-    "research-project-template==5.3.0",
-]
 dev = [
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",
@@ -89,9 +86,13 @@ namespace_packages = true
 
 [tool.uv]
 
-[tool.uv.sources]
-# Optional tool execution uses the genuine platform wheel outside this checkout.
-research-project-template = { path = "../../..", editable = true }
+# The optional platform SDK (`research-project-template`, which provides the
+# `infrastructure` package) is intentionally not part of the standalone lock:
+# it is not published on PyPI and its checkout-local source path only exists
+# inside the template monorepo. Install it explicitly into the environment
+# (see STANDALONE.md) when running SDK-dependent tests or scripts.
+# Keeping it out of `[project.optional-dependencies]` lets a clean standalone
+# clone resolve `uv lock --check` and `uv sync --locked --extra dev`.
 
 # Compatibility contract for this independent exemplar release.
 [tool.template]

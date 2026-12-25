@@ -7,10 +7,39 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
+def _tracked_markdown_files() -> list[Path]:
+    import subprocess
+
+    output = subprocess.check_output(["git", "ls-files", "*.md"], cwd=PROJECT_ROOT, text=True)
+    return [PROJECT_ROOT / line for line in output.splitlines() if line]
+
+
+def test_tracked_markdown_relative_links_resolve() -> None:
+    """Guard against stale manuscript/ paths and links outside the checkout (ISC-140)."""
+
+    link_re = re.compile(r"\!?\[[^\]]*\]\(([^)]+)\)")
+    broken: list[tuple[str, str]] = []
+    for path in _tracked_markdown_files():
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+        text = re.sub(r"`[^`]*`", "", text)
+        for match in link_re.finditer(text):
+            target = match.group(1).strip()
+            if target.startswith(("http://", "https://", "mailto:", "#", "<")):
+                continue
+            target = target.split("#", 1)[0].strip()
+            if not target:
+                continue
+            resolved = (PROJECT_ROOT / target.lstrip("/")) if target.startswith("/") else (path.parent / target)
+            if not resolved.exists():
+                broken.append((str(path.relative_to(PROJECT_ROOT)), target))
+    assert broken == [], f"broken relative Markdown links: {broken}"
+
+
 def test_experiment_plan_figures_are_referenced_by_the_manuscript() -> None:
     plan = yaml.safe_load((PROJECT_ROOT / "experiment_plan.yaml").read_text(encoding="utf-8"))
     expected = set(plan["expected_figures"])
-    manuscript = (PROJECT_ROOT / "manuscript" / "05_results_discussion.md").read_text(encoding="utf-8")
+    manuscript = (PROJECT_ROOT / "docs" / "manuscript" / "05_results_discussion.md").read_text(encoding="utf-8")
     referenced = set(re.findall(r"\{#(fig:[^}]+)\}", manuscript))
     assert expected == referenced == {"fig:demo-convergence", "fig:convergence-tick-distribution"}
 
@@ -21,9 +50,9 @@ def test_live_fixture_and_documentation_surfaces_are_synchronized() -> None:
     assert len(bad_fixtures) == 6
     assert len(good_fixtures) == 3
 
-    abstract = (PROJECT_ROOT / "manuscript" / "00_abstract.md").read_text(encoding="utf-8")
+    abstract = (PROJECT_ROOT / "docs" / "manuscript" / "00_abstract.md").read_text(encoding="utf-8")
     tests_readme = (PROJECT_ROOT / "tests" / "README.md").read_text(encoding="utf-8")
-    results = (PROJECT_ROOT / "manuscript" / "05_results_discussion.md").read_text(encoding="utf-8")
+    results = (PROJECT_ROOT / "docs" / "manuscript" / "05_results_discussion.md").read_text(encoding="utf-8")
     assert "six known-bad" in abstract
     assert "eleven pre-registered analyses" in abstract
     assert "docs/_generated/COUNTS.md" in tests_readme
@@ -67,7 +96,7 @@ def test_live_fixture_and_documentation_surfaces_are_synchronized() -> None:
 
 
 def test_authoritative_mypy_command_is_synchronized_across_fork_surfaces() -> None:
-    expected_prefix = "MYPYPATH=projects/templates/template_formal/src"
+    expected_prefix = "MYPYPATH=src"
     for relative_path in ("README.md", "STANDALONE.md", ".agents/skills/template-formal/SKILL.md"):
         surface = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
         assert expected_prefix in surface, relative_path

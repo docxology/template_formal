@@ -71,6 +71,6 @@ uv run python -m infrastructure.validation.cli markdown projects/templates/templ
 ## See also
 
 - [`AGENTS.md`](AGENTS.md) — editing rules for this directory
-- [`../../../docs/guides/manuscript-semantics.md`](../../../../docs/guides/manuscript-semantics.md) — repository-wide manuscript semantics
+- `docs/guides/manuscript-semantics.md` (template monorepo) — repository-wide manuscript semantics
 - [`../AGENTS.md`](../AGENTS.md) — project-level layer contract
-- [`../formal/README.md`](../formal/README.md) — the optional formal side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" reports on
+- [`../formal/README.md`](../../formal/README.md) — the optional formal side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" reports on

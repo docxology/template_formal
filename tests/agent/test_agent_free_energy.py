@@ -134,3 +134,29 @@ def test_belief_state_rejects_nan_and_inf_variance_at_construction() -> None:
 def test_belief_state_accepts_small_positive_variance() -> None:
     belief = BeliefState(mean=0.0, variance=1e-9)
     assert belief.variance == 1e-9
+
+
+# --- Round-2 audit (ISC-137): a non-finite mean silently poisoned expected
+# free energy and could make Agent.decide deterministically select the
+# NaN-mean candidate. The guard now fires at construction. ---
+
+
+def test_belief_state_rejects_non_finite_mean_at_construction() -> None:
+    with pytest.raises(ValueError, match="mean must be finite"):
+        BeliefState(mean=math.nan, variance=1.0)
+    with pytest.raises(ValueError, match="mean must be finite"):
+        BeliefState(mean=math.inf, variance=1.0)
+    with pytest.raises(ValueError, match="mean must be finite"):
+        BeliefState(mean=-math.inf, variance=1.0)
+
+
+def test_agent_decide_cannot_receive_a_nan_mean_candidate(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    agent: Agent[BeliefState] = Agent(new_agent_id(), tmp_path / "nan_guard.sqlite3", _PREFERENCE)
+    with pytest.raises(ValueError, match="mean must be finite"):
+        candidate = BeliefState(mean=math.nan, variance=1.0)
+        agent.decide(
+            [
+                CandidateAction(name="nan", predicted_state=candidate),
+                CandidateAction(name="good", predicted_state=BeliefState(mean=0.0, variance=1.0)),
+            ]
+        )

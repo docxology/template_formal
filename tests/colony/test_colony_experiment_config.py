@@ -185,3 +185,24 @@ def test_valid_numeric_config_boundaries_still_construct() -> None:
     assert config.sensing_noise_std == 0.0
     assert config.preference_mean_range == (8.0, 8.0)
     assert config.sensed_concentration_cap == 1.0
+
+
+# --------------------------------------------------------------------------
+# Structural fields must be validated at construction time (ISC-135),
+# matching the sibling NullModelTrialConfig guard discipline.
+# --------------------------------------------------------------------------
+
+
+def test_zero_num_agents_raises_at_construction() -> None:
+    with pytest.raises(ValueError, match="num_agents must be >= 1"):
+        _make(num_agents=0)
+
+
+def test_empty_locations_raises_at_construction() -> None:
+    with pytest.raises(ValueError, match="locations must be non-empty"):
+        _make(locations=())
+
+
+def test_zero_num_ticks_raises_at_construction() -> None:
+    with pytest.raises(ValueError, match="num_ticks must be >= 1"):
+        _make(num_ticks=0)
