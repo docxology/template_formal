@@ -10,7 +10,7 @@
 - Stable concept DOI: [10.5281/zenodo.21298885](https://doi.org/10.5281/zenodo.21298885)
 - Latest deposited version DOI: [10.5281/zenodo.21298886](https://zenodo.org/records/21298886)
 - Additional declared locations: none declared
-- Metadata source: [`manuscript/config.yaml`](manuscript/config.yaml); citation sidecars live at the project root.
+- Metadata source: [`docs/manuscript/config.yaml`](docs/manuscript/config.yaml); citation sidecars live at the project root.
 
 Additional locations are config-declared publication evidence; the central index records whether external GitHub and Zenodo checks were refreshed.
 
@@ -54,7 +54,7 @@ rsync -a \
 
 ## Required Post-Fork Edits
 
-- Update `manuscript/config.yaml`, `domain_profile.yaml`, `experiment_plan.yaml`,
+- Update `docs/manuscript/config.yaml`, `domain_profile.yaml`, `experiment_plan.yaml`,
   and `pyproject.toml` (rename the package, update authors/description).
 - Rename the `src/template_formal/` package if the fork uses a different
   package name, and update every `from template_formal...` import across
@@ -79,33 +79,51 @@ MYPYPATH=projects/working/my_formal_project/src \
 uv run python projects/working/my_formal_project/scripts/02_run_analysis.py
 ```
 
-For the public exemplar:
+For the public exemplar (from the repository root):
 
 ```bash
-uv run pytest projects/templates/template_formal/tests/ \
-  --cov=projects/templates/template_formal/src --cov-fail-under=90
-MYPYPATH=projects/templates/template_formal/src \
+uv run pytest tests/ --cov=src --cov-fail-under=90
+MYPYPATH=src \
   uv run mypy --strict --explicit-package-bases --namespace-packages \
-  projects/templates/template_formal/src
+  src
 ```
 
 ## Intentional Non-Standalone Dependencies
 
-The complete own development suite requires both `dev` and `formal-tools`.
-`pyproject.toml` pins `research-project-template` only in `formal-tools`, not the
-pure domain runtime. Inside the template checkout, prepare the public exemplar
-from the repository root with:
+The complete own development suite requires the `dev` extra plus the optional
+platform SDK (`research-project-template`, which provides `infrastructure`).
+The SDK is deliberately **not** listed in `pyproject.toml` dependencies or
+extras: it is not published on PyPI, and the checkout-local source path it
+used to declare (`../../../`) only resolves inside the template monorepo.
+Keeping it out of `[project.optional-dependencies]` lets a clean standalone
+clone resolve `uv lock --check` and prepare its environment without editing
+tracked files:
 
 ```bash
-uv sync --project projects/templates/template_formal --locked --extra dev --extra formal-tools
+uv sync --locked --extra dev
 ```
 
-For a copied tree inside the checkout, select its own project path instead.
-After package metadata changes, refresh its lock before using `--locked`.
-An independent exported clone must remove the checkout-local `tool.uv.sources`
-resolver and prepare its environment with an explicitly built SDK wheel matching `pyproject.toml`
-and its declared development dependencies. The current SDK is a release candidate;
-do not assume it is on PyPI or substitute an arbitrary ancestor checkout.
+Bundled template-monorepo checkouts have the SDK at the repository root. Run
+the root environment (which installs `research-project-template` directly):
+
+```bash
+# From the template monorepo root
+uv sync --locked
+uv run pytest projects/templates/template_formal/tests/ -v
+```
+
+Or, for an isolated per-project environment, install the SDK into it
+explicitly after syncing:
+
+```bash
+uv sync --project projects/templates/template_formal --locked --extra dev
+uv pip install --python projects/templates/template_formal/.venv -e .
+```
+
+An independent exported clone must install an explicitly built SDK wheel
+matching the declared `platform_version`. The current SDK is a release
+candidate; do not assume it is on PyPI or substitute an arbitrary ancestor
+checkout.
 
 The manuscript renders through the shared `infrastructure/rendering/` and
 `infrastructure/validation/` pipeline, and `scripts/pipeline/stage_00_setup.py`

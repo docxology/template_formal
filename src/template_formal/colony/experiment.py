@@ -188,6 +188,12 @@ class ColonyTrialConfig:
         construction (a cross-vendor audit caught this exact
         guard-boundary mismatch; see ``## Decisions``).
         """
+        if self.num_agents < 1:
+            raise ValueError(f"num_agents must be >= 1, got {self.num_agents}")
+        if not self.locations:
+            raise ValueError("locations must be non-empty")
+        if self.num_ticks < 1:
+            raise ValueError(f"num_ticks must be >= 1, got {self.num_ticks}")
         if not (0.0 <= self.decay <= 1.0):
             raise ValueError(f"decay must be a fraction within [0.0, 1.0], got {self.decay}")
         if not math.isfinite(self.sensing_noise_std):

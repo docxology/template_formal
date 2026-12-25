@@ -2,7 +2,7 @@
 
 One test module per `src/template_formal/` subpackage, mirroring that layout
 one-for-one; the current collected total is in
-[`COUNTS.md`](../../../../docs/_generated/COUNTS.md).
+`docs/_generated/COUNTS.md`.
 No mocks anywhere — every test uses a real SQLite file (or the one documented
 `:memory:` test-only escape hatch), a real `mypy --strict` subprocess, real
 `matplotlib` rendering, or hand-derived arithmetic.
@@ -49,7 +49,7 @@ uv run pytest tests -q --cov=src/template_formal --cov-report=term-missing
 ```
 
 Current collection and coverage values are generated in the repository
-snapshot [`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md), not
+snapshot `docs/_generated/COUNTS.md`, not
 maintained as a second hand-authored number here.
 
 The lowest-covered modules are `storage/db.py` (88.04%, missing a few

@@ -12,14 +12,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from infrastructure.rendering.preflight import run_manuscript_preflight  # noqa: E402
 
 
 def main() -> int:
-    manuscript_dir = Path(__file__).resolve().parent.parent / "manuscript"
+    manuscript_dir = REPO_ROOT / "docs" / "manuscript"
     ok, message = run_manuscript_preflight(manuscript_dir)
     if ok:
         return 0

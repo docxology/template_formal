@@ -152,6 +152,8 @@ class BeliefState:
     variance: float
 
     def __post_init__(self) -> None:
+        if not math.isfinite(self.mean):
+            raise ValueError(f"BeliefState.mean must be finite, got {self.mean!r}")
         if not math.isfinite(self.variance) or self.variance <= 0.0:
             raise ValueError(f"BeliefState.variance must be finite and > 0.0, got {self.variance!r}")
 

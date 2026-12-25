@@ -24,6 +24,7 @@ message *content*, only wire *bytes*.
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass, field
 from typing import Callable, Generic, TypeVar
@@ -50,10 +51,14 @@ class FaultConfig:
 
     Each probabilistic mode is drawn independently from the same
     ``random.Random(seed)`` stream, in the fixed per-send order
-    drop -> duplicate -> corrupt, plus one reorder decision per
+    drop -> corrupt -> duplicate, plus one reorder decision per
     :meth:`InProcessBus.flush` batch -- so two :class:`FaultInjector`
     instances built from an identical ``FaultConfig`` reproduce an
     identical fault sequence bit-for-bit (ISC-22).
+
+    Each probability must be a finite value within ``[0.0, 1.0]``; an
+    out-of-range value would otherwise silently disable (negative) or
+    always-fire (greater than one) a fault mode.
     """
 
     seed: int
@@ -61,6 +66,12 @@ class FaultConfig:
     duplicate_probability: float = 0.0
     corrupt_probability: float = 0.0
     reorder: bool = False
+
+    def __post_init__(self) -> None:
+        for name in ("drop_probability", "duplicate_probability", "corrupt_probability"):
+            probability = getattr(self, name)
+            if not math.isfinite(probability) or not (0.0 <= probability <= 1.0):
+                raise ValueError(f"{name} must be a finite probability within [0.0, 1.0], got {probability!r}")
 
 
 class FaultInjector:

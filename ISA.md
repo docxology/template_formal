@@ -405,7 +405,7 @@ Ship a complete, self-contained, registered public template `template_formal` un
 - **conjectured:** adding the same `\newtheorem` declarations used in `manuscript/preamble.md` (for the combined PDF) to `infrastructure/rendering/slides_renderer.py`'s existing math-header fallback mechanism would make the new formalism blocks render correctly in the per-section beamer slide decks too.
   **refuted by:** the first real render attempt failed beamer compilation with `LaTeX Error: Command \lemma already defined` / `\corollary already defined` / `\definition already defined` — beamer's own document class already provides `\theorem`/`\lemma`/`\corollary`/`\definition` as built-in styled blocks, and redeclaring them via `\newtheorem` collides with beamer's internal definitions. (`proposition`/`hypothesis`, which beamer does *not* provide, correctly failed the OTHER way first — "Environment proposition undefined" — confirming the diagnosis before the fix was written.)
   **learned:** a `\newtheorem` declaration that is safe and necessary for a plain LaTeX/amsthm document (the combined PDF) is not safe to blindly mirror into a beamer document, because beamer's document class pre-populates several theorem-like environment names itself; the correct fix declares only the environments beamer does not already provide, each with its own independent counter rather than attempting to chain onto beamer's internal (non-public-API) counter — consistent with this render path's existing degraded-but-non-fatal fallback design for citations/cross-references (slides already render `\citep`/`\cref` in simplified form rather than matching the PDF exactly).
-  **criterion now:** ISC-101 (above). Fixed in [`infrastructure/rendering/_slides_math_header.py`](../../../infrastructure/rendering/_slides_math_header.py) (`write_slides_math_header`); a new regression test (`test_helper_defines_proposition_and_hypothesis_environments`) pins both the two additions and the four omissions. Re-verified: `uv run pytest tests/infra_tests/rendering/test_slides_renderer_core.py` → `42 passed` (43 after the new test); a full real render (`scripts/pipeline/stage_03_render.py --project templates/template_formal`) produced all 7 beamer slide decks with zero LaTeX errors, confirmed by rastering slide 11 of the `02_type_architecture_slides.pdf` deck showing the Proposition block styled correctly.
+  **criterion now:** ISC-101 (above). Fixed in `infrastructure/rendering/_slides_math_header.py` (`write_slides_math_header`); a new regression test (`test_helper_defines_proposition_and_hypothesis_environments`) pins both the two additions and the four omissions. Re-verified: `uv run pytest tests/infra_tests/rendering/test_slides_renderer_core.py` → `42 passed` (43 after the new test); a full real render (`scripts/pipeline/stage_03_render.py --project templates/template_formal`) produced all 7 beamer slide decks with zero LaTeX errors, confirmed by rastering slide 11 of the `02_type_architecture_slides.pdf` deck showing the Proposition block styled correctly.
 
 - **conjectured:** dispatching three BUILD-phase agents via one `pipeline(buildPrompts, singleStageFn)` call, one per independent ideation source (FirstPrinciples/RedTeam/Science), would let each agent implement its own findings without interfering with the others.
   **refuted by:** `pipeline()` with a single stage imposes no synchronization barrier between items — nothing serialized the three agents against each other, and their target files overlapped (`colony/stats.py`, the two experiment test files, `manuscript/05_results_discussion.md`). The first-principles-track agent's own `Edit` call failed with "modified since read" mid-run, and it correctly diagnosed a live concurrent session stepping through the identical file sequence, then deliberately stood down and wrote zero files rather than force a conflicting write — the worse outcome it correctly avoided. The redteam-track agent, per its own artifact left behind (`formal/tla/AntProtocolFaultyNegControl.tla`, correctly reasoned but not wired to a `.cfg`/`check_formal_specs.sh`/the manuscript), was very likely interrupted by the same race rather than choosing to stop early.
@@ -808,3 +808,28 @@ Coverage (round 20, cumulative): 123/123 ISC groups passed, 123/123 artifact-bac
   (`Ok(row)`), no match (`Err(StorageError(kind="not_found", ...))`), and
   multiple matches (`Err(StorageError(kind="ambiguous", ...))`) rather than
   returning the first matching row.
+
+
+## Round-2 open-issue remediation criteria (2026-12-24)
+
+- [x] **ISC-135**: `ColonyTrialConfig.__post_init__` must reject `num_agents < 1`,
+  an empty `locations`, and `num_ticks < 1` at construction time with
+  `ValueError`, matching the sibling `NullModelTrialConfig` guard discipline.
+  `run_colony_trial` retains defense-in-depth rejection.
+- [x] **ISC-136**: `FaultConfig` must validate `drop_probability`,
+  `duplicate_probability`, and `corrupt_probability` are finite and within
+  `[0.0, 1.0]` at construction with `ValueError`. The documented per-send fault
+  order must match the implementation (`drop -> corrupt -> duplicate`) and be
+  covered by a deterministic test.
+- [x] **ISC-137**: `BeliefState.__post_init__` must reject a non-finite `mean`
+  with `ValueError`, mirroring the existing `variance` guard, so a `NaN`/`inf`
+  mean can no longer poison expected free energy or win `Agent.decide`.
+- [x] **ISC-138**: `open_database(Path(":memory:"))` must raise `ValueError`
+  without opening a connection; `open_fast_test_database()` remains the single
+  documented `:memory:` escape hatch.
+- [x] **ISC-139**: From a clean standalone checkout, `uv lock --check` must exit
+  0 and the documented standalone setup must work without editing tracked
+  files; the monorepo bundled workflow remains documented.
+- [x] **ISC-140**: Tests, scripts, and Markdown must reference the canonical
+  `docs/manuscript/` location and repo-relative targets; a link-check regression
+  test guards against stale `manuscript/` links.

@@ -35,11 +35,8 @@ delivered as bytes for the *receiver's own* `decode` to reject via
 
 Fault injection is a single `random.Random(seed)` stream per `FaultInjector`,
 rolled in a fixed per-send order (drop → corrupt → duplicate, per
-`InProcessBus.send`'s actual call sequence — `FaultConfig`'s own docstring
-says "drop → duplicate → corrupt", which does not match the implementation;
-noted here as a real doc/code drift, not fixed as part of this pass since it
-does not change the reproducibility guarantee: the same seed still rolls the
-same three decisions in the same order in every run), plus one
+`InProcessBus.send`'s actual call sequence, which `FaultConfig`'s docstring now
+matches), plus one
 `reorder` roll per `flush()` batch. Two injectors built from an identical
 `FaultConfig` reproduce an identical fault sequence bit-for-bit — this is what
 makes a fault-injected test run reproducible rather than "flaky in a way that

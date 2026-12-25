@@ -32,17 +32,14 @@ project.
 
 ```bash
 # From the repository root
-uv run pytest projects/templates/template_formal/tests --cov=projects/templates/template_formal/src --cov-fail-under=90
-MYPYPATH=projects/templates/template_formal/src \
+uv run pytest tests --cov=src --cov-fail-under=90
+MYPYPATH=src \
   uv run mypy --strict --explicit-package-bases --namespace-packages \
-  projects/templates/template_formal/src
-uv run python projects/templates/template_formal/scripts/02_run_analysis.py
-uv run python scripts/pipeline/stage_03_render.py --project templates/template_formal
-uv run python scripts/pipeline/stage_04_validate.py --project templates/template_formal
-uv run python scripts/pipeline/stage_05_copy.py --project templates/template_formal
+  src
+uv run python scripts/02_run_analysis.py
 
 # Optional formal side-specs (non-default; require lake/elan + a Java runtime)
-projects/templates/template_formal/scripts/check_formal_specs.sh
+scripts/check_formal_specs.sh
 ```
 
 ## Pitfalls

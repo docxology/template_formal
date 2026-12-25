@@ -8,6 +8,8 @@ disabled-by-default).
 
 from __future__ import annotations
 
+import random
+
 import pytest
 
 from template_formal.network.bus import FaultConfig, FaultInjector, InProcessBus, UnknownEndpointError
@@ -225,3 +227,67 @@ def test_corrupt_disabled_by_default_leaves_bytes_intact() -> None:
 
     received = bus.try_recv(recipient_id)
     assert isinstance(received, Ok)
+
+
+# --------------------------------------------------------------------------
+# FaultConfig probability validation (ISC-136)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("field", ["drop_probability", "duplicate_probability", "corrupt_probability"])
+def test_fault_config_rejects_negative_probability(field: str) -> None:
+    with pytest.raises(ValueError, match="finite probability within"):
+        FaultConfig(seed=1, **{field: -0.1})
+
+
+@pytest.mark.parametrize("field", ["drop_probability", "duplicate_probability", "corrupt_probability"])
+def test_fault_config_rejects_probability_above_one(field: str) -> None:
+    with pytest.raises(ValueError, match="finite probability within"):
+        FaultConfig(seed=1, **{field: 1.5})
+
+
+@pytest.mark.parametrize("field", ["drop_probability", "duplicate_probability", "corrupt_probability"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_fault_config_rejects_non_finite_probability(field: str, value: float) -> None:
+    with pytest.raises(ValueError, match="finite probability within"):
+        FaultConfig(seed=1, **{field: value})
+
+
+def test_fault_config_accepts_boundary_probabilities() -> None:
+    config = FaultConfig(
+        seed=1,
+        drop_probability=0.0,
+        duplicate_probability=0.5,
+        corrupt_probability=1.0,
+    )
+    assert config.drop_probability == 0.0
+    assert config.duplicate_probability == 0.5
+    assert config.corrupt_probability == 1.0
+
+
+def test_documented_fault_order_matches_send_rng_sequence() -> None:
+    """``send`` rolls drop -> corrupt -> duplicate (ISC-136)."""
+
+    config = FaultConfig(seed=42, drop_probability=0.4, duplicate_probability=0.4, corrupt_probability=0.4)
+    bus = _new_bus(config)
+    sender_id = new_agent_id()
+    recipient_id = new_agent_id()
+    bus.register(sender_id)
+    bus.register(recipient_id)
+    message = _sample_message(sender_id)
+    wire = encode_wire_message(message)
+
+    rng = random.Random(config.seed)
+    expected_frames = 0
+    for _ in range(30):
+        dropped = rng.random() < config.drop_probability
+        if not dropped:
+            corrupt = rng.random() < config.corrupt_probability
+            if corrupt and wire:
+                rng.randrange(len(wire))
+            duplicate = rng.random() < config.duplicate_probability
+            expected_frames += 2 if duplicate else 1
+        bus.send(recipient_id, message)
+
+    bus.flush()
+    assert bus.inbox_count(recipient_id) == expected_frames

@@ -125,31 +125,32 @@ not asserted:
 
 ## Dependencies
 
-Run `uv sync` at the **repository root** for the monorepo commands below.
-[`pyproject.toml`](pyproject.toml) also declares the isolated project environment.
-Its complete development suite requires both `dev` and `formal-tools`: the SDK
-dependency is declared in `formal-tools`, while the domain runtime remains
-independent of infrastructure. Prepare that own environment from the repository
-root with:
+[`pyproject.toml`](pyproject.toml) declares a self-contained standalone
+environment. From the repository root:
 
 ```bash
-uv sync --project projects/templates/template_formal --locked --extra dev --extra formal-tools
+uv sync --locked --extra dev
 ```
 
-An exported clone requires an explicitly prepared SDK wheel matching `pyproject.toml`; see
-[the standalone dependency boundary](STANDALONE.md#intentional-non-standalone-dependencies).
-Actual Lean/TLC checks also need their declared native tools and authenticated
-TLC provider, as documented in [the formal guide](formal/AGENTS.md).
+The pure domain runtime and the `dev` test/type-check tooling need no
+additional packages. The manuscript rendering pipeline and the SDK-aware test
+fixtures import `infrastructure`, which is provided by the optional platform
+SDK (`research-project-template`). That SDK is not published on PyPI, so it is
+deliberately excluded from the standalone lock; see
+[the standalone dependency boundary](STANDALONE.md#intentional-non-standalone-dependencies)
+for how to install it explicitly (and for the template-monorepo bundled
+workflow). Actual Lean/TLC checks also need their declared native tools and
+authenticated TLC provider, as documented in [the formal guide](formal/AGENTS.md).
 
 ## Quick Start
 
 ```bash
-# 0. Install dependencies (repository root, once)
-uv sync
+# 0. Install standalone dependencies (repository root, once)
+uv sync --locked --extra dev
 
 # Run the demo colony pipeline (writes a JSON summary + two demo figures
 # under output/figures/ -- see "What this template demonstrates" above)
-uv run python projects/templates/template_formal/scripts/02_run_analysis.py
+uv run python scripts/02_run_analysis.py
 ```
 
 Expected output (real paths this script prints, one per line):
@@ -167,13 +168,13 @@ Expected output (real paths this script prints, one per line):
 
 ```bash
 # Run tests (zero mocks, real SQLite files, real mypy subprocess oracle)
-uv run pytest projects/templates/template_formal/tests/ -v
+uv run pytest tests/ -v
 
 # mypy --strict oracle (also run inside the test suite; MYPYPATH is required --
 # see "Prerequisites & verification" below for why the bare form is insufficient)
-MYPYPATH=projects/templates/template_formal/src \
+MYPYPATH=src \
   uv run mypy --strict --explicit-package-bases --namespace-packages \
-  projects/templates/template_formal/src
+  src
 
 # Manuscript-only render (skip analysis/tests; useful after editing manuscript/*.md)
 uv run python scripts/pipeline/stage_03_render.py --project templates/template_formal
@@ -188,20 +189,20 @@ uv run python scripts/pipeline/stage_03_render.py --project templates/template_f
 #     formal/tla/tla2tools.jar and verify the pin first:
 #       curl --fail --location --proto '=https' --proto-redir '=https' \
 #         --retry 2 --max-time 120 \
-#         --output projects/templates/template_formal/formal/tla/tla2tools.jar \
+#         --output formal/tla/tla2tools.jar \
 #         https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
-#       shasum -a 256 projects/templates/template_formal/formal/tla/tla2tools.jar
+#       shasum -a 256 formal/tla/tla2tools.jar
 #     From the repository root, verify the full TLC_BYTES and TLC_SHA256 tuple
-#     in projects/templates/template_formal/src/template_formal/tool_acceptance.py.
+#     in src/template_formal/tool_acceptance.py.
 #     Alternatively point TEMPLATE_FORMAL_TLC_JAR at that verified file.
-projects/templates/template_formal/scripts/check_formal_specs.sh
+scripts/check_formal_specs.sh
 ```
 
 **Isolated mypy-oracle run** (the fixture-based proof-of-detection suite
 alone, useful when iterating on `tests/mypy_fixtures/`):
 
 ```bash
-uv run pytest projects/templates/template_formal/tests/test_mypy_oracle.py -v
+uv run pytest tests/test_mypy_oracle.py -v
 ```
 
 Real expected output (6 known-bad fixtures rejected, 3 known-good fixtures
@@ -243,21 +244,21 @@ Project: ✓ PASSED (<collected tests>/<collected tests> tests, measured coverag
 ```
 
 **mypy --strict, the authoritative form.** The bare `uv run mypy --strict
-projects/templates/template_formal/src` invocation from the repository
+src` invocation from the repository
 root is **not** sufficient on its own (it can spuriously fail with
 `Free type variable expected in Generic[...]`-style errors caused by
 namespace-package double-resolution — see `ISA.md` Changelog for the
 full root-cause). The command that actually gates this template is:
 
 ```bash
-MYPYPATH=projects/templates/template_formal/src \
+MYPYPATH=src \
   uv run mypy --strict --explicit-package-bases --namespace-packages \
-  projects/templates/template_formal/src
+  src
 ```
 
 Real expected output: `Success: no issues found in 28 source files`.
 
-**Zero mocks.** `grep -rn "MagicMock\|mocker.patch\|unittest.mock" projects/templates/template_formal/tests/`
+**Zero mocks.** `grep -rn "MagicMock\|mocker.patch\|unittest.mock" tests/`
 must return nothing — every test uses a real on-disk SQLite file (`tmp_path`),
 a real in-process message bus, or a real `mypy --strict` subprocess.
 
@@ -298,8 +299,8 @@ quick reference commands, and pitfalls.
 ## Template integrity
 
 - Forward backlog: [`TODO.md`](TODO.md).
-- Copy-and-customize config: [`manuscript/config.yaml.example`](manuscript/config.yaml.example).
-- Project validation: `uv run pytest projects/templates/template_formal/tests/ --cov=projects/templates/template_formal/src --cov-fail-under=90`.
+- Copy-and-customize config: [`docs/manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
+- Project validation: `uv run pytest tests/ --cov=src --cov-fail-under=90`.
 - Repo drift validation: `uv run python scripts/audit/check_template_drift.py --strict`.
 
 ## See Also
@@ -324,5 +325,5 @@ and cannot silently fall through to an external tool.
 
 Default CI builds this template's wheel and runs focused behavioral tests. Further
 hardening can add genuine Lean proofs and TLC model checks with pinned external tools. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](../../../docs/development/ci.md) for commands
+see `docs/development/ci.md` in the template monorepo for commands
 and the evidence each lane establishes.
