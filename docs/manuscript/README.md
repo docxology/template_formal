@@ -74,3 +74,7 @@ uv run python -m infrastructure.validation.cli markdown projects/templates/templ
 - `docs/guides/manuscript-semantics.md` (template monorepo) — repository-wide manuscript semantics
 - [`../AGENTS.md`](../AGENTS.md) — project-level layer contract
 - [`../formal/README.md`](../../formal/README.md) — the optional formal side-spec `05_results_discussion.md` §"The optional formal side-spec: shipped, not cut" reports on
+
+## Standard record
+
+The ordered `files` in `config.yaml` list the existing placeholder-free manuscript sections above. Version 0.2.0 is aligned with `pyproject.toml`, `CITATION.cff`, `codemeta.json`, and `CHANGELOG.md`.
