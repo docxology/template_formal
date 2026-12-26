@@ -327,3 +327,11 @@ Default CI builds this template's wheel and runs focused behavioral tests. Furth
 hardening can add genuine Lean proofs and TLC model checks with pinned external tools. The complete suites and native/provider acceptance remain opt-in;
 see `docs/development/ci.md` in the template monorepo for commands
 and the evidence each lane establishes.
+
+## License and citation
+
+This exemplar is released under the MIT License (see `LICENSE`); cite it using `CITATION.cff`.
+
+## Tests
+
+Run `uv sync --locked --extra dev` and `uv run --no-sync pytest tests/ -q` (Python 3.14+), or `mypy --strict src/template_formal`; see `docs/verification.md`.
