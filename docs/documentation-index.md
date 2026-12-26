@@ -1,4 +1,4 @@
-# Documentation index — compliance-template_formal
+# Documentation index — template_formal
 
 | Document | Purpose |
 | --- | --- |
