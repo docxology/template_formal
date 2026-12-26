@@ -1,0 +1,46 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv and Python 3.14
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - name: Install locked standalone environment
+        run: uv sync --locked --extra dev
+
+      - name: Install pinned platform SDK
+        # The standalone lock intentionally excludes the unpublished
+        # research-project-template SDK (see STANDALONE.md). Install the
+        # pinned v5.3.0 tag into the locked environment for SDK-dependent
+        # tests and the mypy strict oracle.
+        run: uv pip install --python .venv/bin/python "git+https://github.com/docxology/template@v5.3.0"
+
+      - name: Type check (mypy --strict oracle)
+        run: MYPYPATH=src uv run --no-sync mypy --strict --explicit-package-bases --namespace-packages src
+
+      - name: Run tests with coverage floor
+        # test_tool_acceptance.py executes real Lean/TLC binaries and is covered
+        # by scripts/check_formal_specs.sh where those tools are installed.
+        run: uv run --no-sync pytest tests/ --ignore=tests/test_tool_acceptance.py --cov=src --cov-fail-under=90 -q
