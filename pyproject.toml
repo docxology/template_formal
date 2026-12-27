@@ -37,6 +37,9 @@ dev = [
     "types-PyYAML>=6.0.12",
 ]
 
+[project.urls]
+Repository = "https://github.com/docxology/template_formal"
+
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]
 testpaths = ["tests"]
