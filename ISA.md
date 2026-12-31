@@ -833,3 +833,14 @@ Coverage (round 20, cumulative): 123/123 ISC groups passed, 123/123 artifact-bac
 - [x] **ISC-140**: Tests, scripts, and Markdown must reference the canonical
   `docs/manuscript/` location and repo-relative targets; a link-check regression
   test guards against stale `manuscript/` links.
+
+## Decisions on standalone verification
+
+- [ ] **ISC-141** supersedes the fixed file count in ISC-119. The README,
+  standalone guide and skill must agree on the full-tree `MYPYPATH` command.
+  Require exit status 0 with the matching typed SDK installed. File counts
+  belong in the output of the current run. Preserve earlier measurements.
+- [ ] **ISC-142** extends ISC-139. The standalone demo must import its own
+  `src/` at any checkout depth without consulting an inferred Template root.
+  The demo, repository checks and manuscript source validation must run
+  with the locked development dependencies alone.

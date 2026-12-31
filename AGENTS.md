@@ -15,6 +15,7 @@ counts generated, and add negative controls for verifier-like gates.
 | Surface | Rule |
 | --- | --- |
 | `src/template_formal/` (domain) | Pure typed domain code — ADTs, session types, affine handles, storage, network, agent, colony — **no** direct `infrastructure` imports |
+| `src/template_formal/_tool_launcher.py` | Optional adapter with SDK imports. Full-tree mypy needs the typed SDK wheel. |
 | `scripts/` | Thin orchestrators; may import `infrastructure/` and `src/` |
 | `formal/` | Lean 4 + TLA+ side-specs consumed by the canonical wrapper and real complete-suite acceptance tests; acquire exact tools explicitly, never treat missing capability as success |
 | Live counts | Do not hardcode measured test totals or coverage % in this file |
@@ -118,7 +119,7 @@ standalone environment. Native Lean/TLC checks retain the prerequisites in
 ## Usage Examples
 
 ```bash
-# From the repository root — run the demo colony pipeline
+# From the docxology/template monorepo root — run the bundled demo colony pipeline
 uv run python projects/templates/template_formal/scripts/02_run_analysis.py
 
 # Run tests with coverage
@@ -183,6 +184,9 @@ key on.
 - Never use `MagicMock`/`unittest.mock`/`mocker.patch` anywhere in `tests/`.
 
 ## Testing
+
+For standalone checks see [verification](docs/verification.md). The following
+commands run from the `docxology/template` monorepo root.
 
 ```bash
 uv run pytest projects/templates/template_formal/tests/ -v

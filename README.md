@@ -12,7 +12,7 @@ illegal-state-unrepresentable design, session-typed protocols, affine/linear
 resource-handle discipline, or a decentralized (no-shared-global-state)
 multiagent simulation that needs its own local storage and local networking
 per agent. It is the template that draws an explicit, test-backed line
-between "mypy --strict proved this at edit-time/CI-time" and "this is a
+between "mypy --strict proved this during static checking" and "this is a
 runtime-guarded discipline, not a compiler guarantee" — the honesty scoping
 is the point, not a caveat bolted on afterward. If your project is primarily
 numerical experiments and figures, see
@@ -107,9 +107,8 @@ surface:
 This is the manuscript's central methodological claim, and it is testable,
 not asserted:
 
-- **mypy --strict proves** — at edit-time/CI-time only, never at
-  runtime — that an `AgentId` cannot be passed where a `MessageId` is
-  expected, that a non-exhaustive `Result` match is rejected, that an
+- **mypy --strict** checks that an `AgentId` cannot be passed where a
+  `MessageId` is expected, that a non-exhaustive `Result` match is rejected, that an
   `Established`-only method cannot be called on an `Idle`-phase handle, and
   that a bare `str`/`UUID` cannot construct an `Agent`. Each of these has a
   paired negative-control fixture under `tests/mypy_fixtures/` that
@@ -132,15 +131,13 @@ environment. From the repository root:
 uv sync --locked --extra dev
 ```
 
-The pure domain runtime and the `dev` test/type-check tooling need no
-additional packages. The manuscript rendering pipeline and the SDK-aware test
-fixtures import `infrastructure`, which is provided by the optional platform
-SDK (`research-project-template`). That SDK is not published on PyPI, so it is
-deliberately excluded from the standalone lock; see
-[the standalone dependency boundary](STANDALONE.md#intentional-non-standalone-dependencies)
-for how to install it explicitly (and for the template-monorepo bundled
-workflow). Actual Lean/TLC checks also need their declared native tools and
-authenticated TLC provider, as documented in [the formal guide](formal/AGENTS.md).
+The locked environment supports the domain demo, `make test` and local
+manuscript source validation. The full-tree mypy check analyzes the optional
+[formal tool launcher](src/template_formal/_tool_launcher.py), which imports
+`infrastructure`. That check, pytest collection and the shared rendering
+pipeline require the [matching typed SDK wheel](STANDALONE.md#intentional-non-standalone-dependencies).
+The standalone lock excludes the SDK. Full formal checks also require the
+[native Lean and TLC tools](formal/AGENTS.md) and authenticated TLC provider.
 
 ## Quick Start
 
@@ -148,9 +145,8 @@ authenticated TLC provider, as documented in [the formal guide](formal/AGENTS.md
 # 0. Install standalone dependencies (repository root, once)
 uv sync --locked --extra dev
 
-# Run the demo colony pipeline (writes a JSON summary + two demo figures
-# under output/figures/ -- see "What this template demonstrates" above)
-uv run python scripts/02_run_analysis.py
+# Write the demo data and figures under output/data/ and output/figures/.
+uv run --no-sync python scripts/02_run_analysis.py
 ```
 
 Expected output (real paths this script prints, one per line):
@@ -167,25 +163,47 @@ Expected output (real paths this script prints, one per line):
 ```
 
 ```bash
-# Run tests (zero mocks, real SQLite files, real mypy subprocess oracle)
-uv run pytest tests/ -v
+# Run the standalone repository checks and compile the source and tests.
+make test
 
-# mypy --strict oracle (also run inside the test suite; MYPYPATH is required --
-# see "Prerequisites & verification" below for why the bare form is insufficient)
-MYPYPATH=src \
-  uv run mypy --strict --explicit-package-bases --namespace-packages \
-  src
+# Validate manuscript sources locally.
+uv run --no-sync python .github/checks/render_manuscript.py --root . --validate-only
+```
 
-# Manuscript-only render (skip analysis/tests; useful after editing manuscript/*.md)
-uv run python scripts/pipeline/stage_03_render.py --project templates/template_formal
+For the bundled pipeline, see [From a docxology/template checkout](#from-a-docxologytemplate-checkout).
 
+### SDK checks
+
+After the locked sync, set `TEMPLATE_SDK_WHEEL` to the absolute path of the
+approved typed `research-project-template==5.3.0` wheel. Install it before
+checking all of `src/` or running pytest. The `--no-sync` flag keeps the
+prepared environment intact.
+
+```bash
+uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL"
+MYPYPATH=src uv run --no-sync mypy --strict --explicit-package-bases --namespace-packages src
+uv run --no-sync pytest tests/test_mypy_oracle.py -v
+```
+
+Expect exit status 0 from both checks. The oracle checks the real source
+tree, accepts the good fixtures and verifies the specific expected error
+for each bad fixture. The explicit package base prevents a source file
+from being resolved under multiple module names. See [verification](docs/verification.md)
+for the scope of each gate.
+
+### Optional formal checks
+
+The complete suite also needs [native tools](formal/AGENTS.md). Keep the SDK
+installed for the formal launcher.
+
+```bash
 # Optional formal side-specs (Lean 4 + TLA+, non-default). Prerequisites:
 #   - Lean/Lake via elan: export PATH="$HOME/.elan/bin:$PATH"
 #   - A Java runtime for TLC (e.g. `brew install openjdk@17`); override the
 #     binary with FORMAL_JAVA_BIN if it is not on PATH as `java`
 #   - The hash-pinned TLC jar in its gitignored local cache path. TLC 1.7.4
-#     refuses newer JVMs; Java 17 is what this project documents and what CI
-#     provisions. The jar is never tracked: fetch it into
+#     requires a compatible JVM. Use Java 17 for this check.
+#     The jar is never tracked. Fetch it into
 #     formal/tla/tla2tools.jar and verify the pin first:
 #       curl --fail --location --proto '=https' --proto-redir '=https' \
 #         --retry 2 --max-time 120 \
@@ -195,41 +213,44 @@ uv run python scripts/pipeline/stage_03_render.py --project templates/template_f
 #     From the repository root, verify the full TLC_BYTES and TLC_SHA256 tuple
 #     in src/template_formal/tool_acceptance.py.
 #     Alternatively point TEMPLATE_FORMAL_TLC_JAR at that verified file.
-scripts/check_formal_specs.sh
-```
-
-**Isolated mypy-oracle run** (the fixture-based proof-of-detection suite
-alone, useful when iterating on `tests/mypy_fixtures/`):
-
-```bash
-uv run pytest tests/test_mypy_oracle.py -v
-```
-
-Real expected output (6 known-bad fixtures rejected, 3 known-good fixtures
-and the real `src/` tree accepted):
-
-```text
-test_at_least_one_bad_fixture_exists PASSED
-test_known_bad_fixture_is_rejected_by_mypy_strict[bad_agent_id_construction.py] PASSED
-test_known_bad_fixture_is_rejected_by_mypy_strict[bad_id_mixing.py] PASSED
-test_known_bad_fixture_is_rejected_by_mypy_strict[bad_isolation_level.py] PASSED
-test_known_bad_fixture_is_rejected_by_mypy_strict[bad_phase_transition.py] PASSED
-test_known_bad_fixture_is_rejected_by_mypy_strict[bad_pheromone_protocol_violation.py] PASSED
-test_known_bad_fixture_is_rejected_by_mypy_strict[bad_result_nonexhaustive.py] PASSED
-test_known_good_fixture_is_accepted_by_mypy_strict[good_agent_belief_instantiation.py] PASSED
-test_known_good_fixture_is_accepted_by_mypy_strict[good_bus_wire_message_instantiation.py] PASSED
-test_known_good_fixture_is_accepted_by_mypy_strict[good_pheromone_conformance.py] PASSED
-test_real_src_tree_passes_mypy_strict_clean PASSED
-============================== 11 passed in 3.09s ==============================
+FORMAL_PYTHON_BIN="$PWD/.venv/bin/python" scripts/check_formal_specs.sh
 ```
 
 ## Prerequisites & verification
 
-**Test/coverage gate (authoritative per-project command).** Exit code 0
-alone is not proof — confirm tests collected > 0 and coverage ≥ 90%:
+**Standalone coverage.** Follow the [verification guide](docs/verification.md)
+to prepare the SDK and native tools, then run the suite from this checkout.
+Confirm that tests were collected and coverage reaches at least 90%.
 
 ```bash
+uv run --no-sync pytest tests/ -q --cov=src --cov-fail-under=90
+```
+
+**Strict type checking.** Follow the [SDK checks](#sdk-checks) above.
+The [oracle](tests/test_mypy_oracle.py) uses the same `MYPYPATH` and
+namespace package settings for its full-tree check.
+
+**Zero mocks.** `grep -rn "MagicMock\|mocker.patch\|unittest.mock" tests/`
+must return nothing — every test uses a real on-disk SQLite file (`tmp_path`),
+a real in-process message bus, or a real `mypy --strict` subprocess.
+
+## From a docxology/template checkout
+
+Run these commands only from the root of a prepared
+[Template checkout](https://github.com/docxology/template). They operate on
+its bundled `projects/templates/template_formal/` sources. Changes in a
+separate standalone checkout are outside that selection.
+
+```bash
+# Authoritative per-project test and coverage gate for the bundled exemplar
 uv run python scripts/pipeline/stage_01_test.py --project templates/template_formal --project-only
+
+# Manuscript-only render after analysis
+uv run python scripts/pipeline/stage_03_render.py --project templates/template_formal
+
+# Full core pipeline and repository drift check
+uv run python scripts/runner/execute_pipeline.py --project templates/template_formal --mode core
+uv run python scripts/audit/check_template_drift.py --strict
 ```
 
 Illustrative archived output only (per ISA.md's authoritative-invocation
@@ -242,27 +263,6 @@ Required test coverage of 90% reached. Total coverage: <measured value>
 <collected tests> passed (timing is machine-dependent)
 Project: ✓ PASSED (<collected tests>/<collected tests> tests, measured coverage)
 ```
-
-**mypy --strict, the authoritative form.** The bare `uv run mypy --strict
-src` invocation from the repository
-root is **not** sufficient on its own (it can spuriously fail with
-`Free type variable expected in Generic[...]`-style errors caused by
-namespace-package double-resolution — see `ISA.md` Changelog for the
-full root-cause). The command that actually gates this template is:
-
-```bash
-MYPYPATH=src \
-  uv run mypy --strict --explicit-package-bases --namespace-packages \
-  src
-```
-
-Real expected output: `Success: no issues found in 28 source files`.
-
-**Zero mocks.** `grep -rn "MagicMock\|mocker.patch\|unittest.mock" tests/`
-must return nothing — every test uses a real on-disk SQLite file (`tmp_path`),
-a real in-process message bus, or a real `mypy --strict` subprocess.
-
-Full end-to-end: `uv run python scripts/runner/execute_pipeline.py --project templates/template_formal --mode core`.
 
 ## Architecture
 
@@ -300,8 +300,7 @@ quick reference commands, and pitfalls.
 
 - Forward backlog: [`TODO.md`](TODO.md).
 - Copy-and-customize config: [`docs/manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
-- Project validation: `uv run pytest tests/ --cov=src --cov-fail-under=90`.
-- Repo drift validation: `uv run python scripts/audit/check_template_drift.py --strict`.
+- [Standalone validation](docs/verification.md) and [Template drift checks](#from-a-docxologytemplate-checkout).
 
 ## See Also
 
@@ -323,10 +322,9 @@ and cannot silently fall through to an external tool.
 
 ## Optional hardening
 
-Default CI builds this template's wheel and runs focused behavioral tests. Further
-hardening can add genuine Lean proofs and TLC model checks with pinned external tools. The complete suites and native/provider acceptance remain opt-in;
-see `docs/development/ci.md` in the template monorepo for commands
-and the evidence each lane establishes.
+Standalone CI runs `make test`. The complete suite also exercises Lean and TLC
+with pinned tools. See the [testing guide](docs/guides/testing.md) for the
+separate checks and their prerequisites.
 
 ## License and citation
 
@@ -334,4 +332,4 @@ This exemplar is released under the MIT License (see `LICENSE`); cite it using `
 
 ## Tests
 
-Run `uv sync --locked --extra dev` and `uv run --no-sync pytest tests/ -q` (Python 3.14+), or `mypy --strict src/template_formal`; see `docs/verification.md`.
+Run `uv sync --locked --extra dev` and `make test` with Python 3.14 or 3.15. See [verification](docs/verification.md) for mypy and the full suite.

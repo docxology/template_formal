@@ -79,13 +79,16 @@ MYPYPATH=projects/working/my_formal_project/src \
 uv run python projects/working/my_formal_project/scripts/02_run_analysis.py
 ```
 
-For the public exemplar (from the repository root):
+In a standalone clone, start at the repository root. Set `TEMPLATE_SDK_WHEEL`
+to the absolute path of the approved typed SDK wheel. Run the final coverage
+command only after preparing the [native tools](formal/AGENTS.md).
 
 ```bash
-uv run pytest tests/ --cov=src --cov-fail-under=90
-MYPYPATH=src \
-  uv run mypy --strict --explicit-package-bases --namespace-packages \
-  src
+uv sync --locked --extra dev
+make test
+uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL"
+MYPYPATH=src uv run --no-sync mypy --strict --explicit-package-bases --namespace-packages src
+uv run --no-sync pytest tests/ --cov=src --cov-fail-under=90
 ```
 
 ## Intentional Non-Standalone Dependencies
@@ -125,12 +128,13 @@ matching the declared `platform_version`. The current SDK is a release
 candidate; do not assume it is on PyPI or substitute an arbitrary ancestor
 checkout.
 
-The manuscript renders through the shared `infrastructure/rendering/` and
-`infrastructure/validation/` pipeline, and `scripts/pipeline/stage_00_setup.py`
-imports `infrastructure.rendering.preflight`. `src/template_formal/` itself
-has zero `infrastructure/` imports — every type/storage/protocol/network/
-agent/colony module is pure, project-local Python — so the source package is
-standalone even though the manuscript pipeline is not.
+The domain modules and colony demo run with the locked dependencies.
+[The formal tool launcher](src/template_formal/_tool_launcher.py) imports
+`infrastructure` inside its functions. Full-tree mypy analyzes those imports
+even when the launcher is idle. Pytest collection also loads the SDK in
+[conftest.py](tests/conftest.py). The shared manuscript pipeline uses the SDK,
+while the [local source validator](.github/checks/render_manuscript.py) runs
+without it.
 
 The optional formal side-spec (`formal/lean/`, `formal/tla/`) requires
 `lake`/`elan` (Lean 4) and a Java runtime (TLA+ TLC) respectively. The complete

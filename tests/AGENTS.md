@@ -21,9 +21,9 @@ mypy-oracle harness mechanics, and measured xdist timing.
   design — this is intentional, not a bug to silence.
 - **Coverage floor is 90%.** Current measurements belong in the generated
   counts and source-bound acceptance receipts. Run
-  `uv run pytest tests -q --cov=src/template_formal --cov-report=term-missing`
-  before treating a change as complete; a merge that drops coverage below
-  90% fails CI.
+  `uv run --no-sync pytest tests -q --cov=src/template_formal --cov-report=term-missing`
+  in the [prepared environment](../docs/verification.md). The standalone
+  CI job runs `make test` and does not measure pytest coverage.
 - **The two heavy sweep test files are sequential by design.**
   `test_colony_convergence_statistics.py` and
   `test_colony_experiments_extended.py` each run hundreds of real trials in
@@ -39,11 +39,11 @@ mypy-oracle harness mechanics, and measured xdist timing.
 ## Running tests
 
 ```bash
-# From the project directory
-uv run pytest tests -q
+# From the project directory after SDK and native tool preparation
+uv run --no-sync pytest tests -q
 
 # With coverage
-uv run pytest tests -q --cov=src/template_formal --cov-report=term-missing
+uv run --no-sync pytest tests -q --cov=src/template_formal --cov-report=term-missing
 
 # From the monorepo root (equivalent, see root AGENTS.md)
 uv run pytest projects/templates/template_formal/tests/ --cov=projects/templates/template_formal/src --cov-fail-under=90
