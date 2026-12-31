@@ -8,10 +8,7 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-for _path in (PROJECT_ROOT / "src", PROJECT_ROOT.parents[2]):
-    path_text = str(_path)
-    if path_text not in sys.path:
-        sys.path.insert(0, path_text)
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from template_formal.colony.analysis import run_publication_analysis  # noqa: E402
 

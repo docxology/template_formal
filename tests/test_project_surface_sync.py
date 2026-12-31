@@ -96,12 +96,12 @@ def test_live_fixture_and_documentation_surfaces_are_synchronized() -> None:
 
 
 def test_authoritative_mypy_command_is_synchronized_across_fork_surfaces() -> None:
-    expected_prefix = "MYPYPATH=src"
-    for relative_path in ("README.md", "STANDALONE.md", ".agents/skills/template-formal/SKILL.md"):
-        surface = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
-        assert expected_prefix in surface, relative_path
-    readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "Success: no issues found in 28 source files" in readme
+    command = "MYPYPATH=src uv run --no-sync mypy --strict --explicit-package-bases --namespace-packages src"
+    for name in ("README.md", "STANDALONE.md", ".agents/skills/template-formal/SKILL.md", "docs/verification.md"):
+        surface = (PROJECT_ROOT / name).read_text(encoding="utf-8")
+        assert command in surface, name
+        assert not re.search(r"Success: no issues found in \d+ source files?", surface), name
+        assert not re.search(r"^uv run (?:--no-sync )?mypy --strict src\b", surface, re.MULTILINE), name
 
 
 def test_documented_project_script_paths_resolve_on_disk() -> None:

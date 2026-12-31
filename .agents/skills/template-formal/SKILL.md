@@ -31,12 +31,14 @@ project.
 ## Quick Reference
 
 ```bash
-# From the repository root
-uv run pytest tests --cov=src --cov-fail-under=90
-MYPYPATH=src \
-  uv run mypy --strict --explicit-package-bases --namespace-packages \
-  src
-uv run python scripts/02_run_analysis.py
+# From the standalone root after uv sync --locked --extra dev
+make test
+uv run --no-sync python scripts/02_run_analysis.py
+# Install the matching typed SDK wheel first (see docs/verification.md).
+uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL"
+MYPYPATH=src uv run --no-sync mypy --strict --explicit-package-bases --namespace-packages src
+# Full suite requires the native tools and authenticated TLC provider.
+uv run --no-sync pytest tests --cov=src --cov-fail-under=90
 
 # Optional formal side-specs (non-default; require lake/elan + a Java runtime)
 scripts/check_formal_specs.sh
@@ -71,4 +73,4 @@ scripts/check_formal_specs.sh
 - Project contract: [`AGENTS.md`](../../../AGENTS.md)
 - README: [`README.md`](../../../README.md)
 - TODO: [`TODO.md`](../../../TODO.md)
-- Exemplar roster: [`projects/AGENTS.md`](../../../../../AGENTS.md)
+- Exemplar roster: [`projects/AGENTS.md`](https://github.com/docxology/template/blob/main/projects/AGENTS.md)

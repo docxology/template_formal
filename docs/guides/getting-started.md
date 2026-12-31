@@ -5,9 +5,10 @@ Research project demonstrating illegal-states-unrepresentable design — algebra
 ## Run the local checks
 
 ```bash
-python -m pytest -q
+uv sync --locked --extra dev
+make test
 ```
 
-Inspect [../verification.md](../verification.md) for what each check proves and
-[../repository-standard.md](../repository-standard.md) for the repository
-contract.
+See [verification](../verification.md) for SDK and native tool requirements.
+Full-tree mypy and pytest collection need the SDK. See the
+[repository standard](../repository-standard.md) for the project contract.

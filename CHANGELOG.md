@@ -6,6 +6,13 @@ All notable changes to `template_formal` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Separate the standalone demo and repository checks from SDK-dependent
+  strict mypy, pytest and bundled Template commands. The demo now imports its
+  local source at any checkout depth. Document the actual CI checks and link the skill
+  to the public exemplar roster.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
